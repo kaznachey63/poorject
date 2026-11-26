@@ -1,0 +1,33 @@
+{
+  "name": "poorject",
+
+  "agents": ["technical-writer", "python-developer", "auto-qa-engineer"],
+  "tasks": [
+    {
+      "name": "tz_task",
+      "description": "Напиши ТЗ на калькулятор с четырьмя операциями: add, subtract, multiply, divide. Укажи поведение при делении на ноль.",
+      "expected_output": "Нумерованный список пунктов ТЗ, не более 10 пунктов, с точными именами функций.",
+      "agent": "technical-writer"
+    },
+    {
+      "name": "code_task",
+      "description": "Выполни каждый пункт ТЗ из контекста и напиши код на Python. Готовый код отправь тестировщику на проверку. Если тестировщик нашёл баг, исправь его и отправь код снова.",
+      "expected_output": "Код на Python: по одной функции на каждый пункт ТЗ.",
+      "agent": "python-developer",
+      "context": ["tz_task"]
+    },
+    {
+      "name": "test_task",
+      "description": "Напиши тесты на pytest для кода из контекста. Если нашёл баг в коде, не исправляй его сам: сообщи о баге разработчику.",
+      "expected_output": "Файл с тестами pytest и список найденных багов, если они есть.",
+      "agent": "auto-qa-engineer",
+      "context": ["code_task"]
+    }
+  ],
+
+  "process": "sequential",
+  "verbose": true,
+  "manager_llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "memory": false,
+  "inputs": {}
+}

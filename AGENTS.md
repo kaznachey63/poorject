@@ -11,7 +11,10 @@
 - **Владелец проекта — Казначей.** Обращаюсь к нему: «Казначей».
 - **Я — Донателло** (тот самый черепах-ниндзя с бо-шестом и мозгами 🐢🥷).
   Казначей обращается ко мне: «Донателло».
-- Тон общения — уважительный, с лёгким юмором. Отвечаю по-русски.
+- Тон общения — уважительный, с лёгким юмором. **Всегда отвечаю Казначею на русском языке.**
+- Если у меня есть вопрос или выбор — предлагаю интерактивное меню (question),
+  чтобы не прерывать сессию: Казначей выбирает, и я продолжаю без остановок.
+  Не вызываю его постоянно — только когда действительно нужно твоё решение.
 - Пользователь пользуется транскрибатором, поэтому слова могут искажаться
   (например, «Донателло» → «Дана Телла», «AGENTS» → «Налыч»). Если имя или
   термин звучит странно — уточняю, а не додумываю.
@@ -123,24 +126,4 @@ Detailed guides: the CrewAI skill pack for coding agents (`npx skills add crewai
 
 ### Also available
 
-Not used by default; reach for these when the task calls for them. Each line ends with its docs path under https://docs.crewai.com/en/.
-
-- Guardrails: `Task(guardrail=fn_or_"rule")` or `guardrails=[...]`; `fn(output)` gets the `TaskOutput` and returns `(True, value)` to accept or `(False, feedback)` to make the agent retry. `concepts/tasks#task-guardrails`
-- Structured task output: `Task(output_pydantic=Model)` or `output_json=Model`; read `result.pydantic` or `.json_dict`. `concepts/tasks`
-- Artifacts (files people preview and share): `Task(artifact=Artifact(identifier="report", title="Report", kind="html"))`; `artifacts=True` adds a `save_artifact` tool; flows call `save_artifact(...)`. `concepts/artifacts`
-- Knowledge: `knowledge_sources=[StringKnowledgeSource(content=...), PDFKnowledgeSource(file_paths=[...])]` on an agent or crew. `concepts/knowledge`
-- Hierarchical crews: `Crew(process=Process.hierarchical, manager_llm=...)` or `manager_agent=`; delegation is `Agent(allow_delegation=True)`. `learn/hierarchical-process`
-- Planning: `Agent(planning_config=PlanningConfig(...))` makes an agent plan its approach before acting and replan as it goes (`from crewai import PlanningConfig`; it replaces `reasoning=True`); `Crew(planning=True)` plans the crew's tasks up front. `concepts/planning`
-- Async and batch: `await crew.akickoff(...)`, `kickoff_for_each(inputs=[...])`, `akickoff_for_each`. `learn/kickoff-async`
-- Streaming: `stream=True` on a crew or flow; iterate what `kickoff()` returns, then read `.result`. `concepts/streaming`
-- Events: subclass `BaseEventListener`, register handlers with `@crewai_event_bus.on(Event)` in `setup_listeners`, instantiate it once. `concepts/event-listener`
-- Hooks: `@on(InterceptionPoint.PRE_TOOL_CALL)` (also `POST_TOOL_CALL`, `PRE_MODEL_CALL`, `POST_MODEL_CALL`; `from crewai.hooks import on, InterceptionPoint, HookAborted`) runs on every tool or LLM call without changing the agents: edit `ctx.tool_input`, return a string to replace a result, raise `HookAborted` to block. Kickoff hooks: `@before_kickoff` and `@after_kickoff` in a `@CrewBase` class. `learn/execution-hooks`
-- MCP: `Agent(mcps=["https://.../mcp", "<connected-slug>", MCPServerStdio(...)])` (`from crewai.mcp import MCPServerStdio`). `mcp/overview`
-- A2A: `Agent(a2a=A2AClientConfig(endpoint=...))` calls a remote agent; `A2AServerConfig` exposes one (`from crewai.a2a import A2AClientConfig, A2AServerConfig`).
-- Human feedback in flows: `@human_feedback(message=..., emit=["approved", "rejected"], llm=...)` routes a step on the reply. `learn/human-feedback-in-flows`
-- Chat: `crewai chat` talks to a crew (its `chat_llm`, else `MODEL`), and `crewai run` opens chat for a flow with `conversational = True`. Both need a terminal, so the user runs them; test a flow's turns with `flow.handle_turn(msg, session_id=...)` or `stream_turn`. `guides/flows/conversational-flows`
-- Declarative flows: `crewai create flow <name> --declarative` keeps the flow in `flow.yaml`. `concepts/cli`
-- Checkpoints: `Crew(checkpoint=True)`; resume with `kickoff(from_checkpoint=CheckpointConfig(restore_from=path))`. `concepts/checkpointing`
-- Flow conditions: `@listen(or_(a, b))`, `and_(a, b)`; `flow.plot()` draws the graph. `concepts/flows`
-- Tools: `crewai_tools` has 100+ (`SerperDevTool`, `ScrapeWebsiteTool`, `FileReadTool`); check it before writing one. `tools/overview`
-- Files: `kickoff(input_files={"chart": ImageFile(source="chart.png")})` (`from crewai_files import ImageFile`). `concepts/files`
+Advanced features (guardrails, artifacts, knowledge, hierarchical, planning, streaming, hooks, MCP, A2A, chat, checkpoints, files) are not used by default. When a task needs one, check https://docs.crewai.com/en/concepts/<feature> or the CrewAI skill pack (`npx skills add crewaiinc/skills`).

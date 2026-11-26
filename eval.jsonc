@@ -1,27 +1,48 @@
-// crewai-eval — what "good" means for this crew.
+// crewai-eval — что значит «хорошо» для этого crew.
 //
-// Written from your last run: every criterion below is a task's own
-// `expected_output`, which is the bar the crew set for itself. Say what YOU
-// want judged and the next `crewai eval` uses it.
+// Проект: пилот-калькулятор (4 операции над целыми и десятичными числами,
+// деление на ноль → ошибка). Критерии сформулированы как вопросы «да/нет»,
+// на которые можно ответить по выводу конкретного шага или по финальному выводу.
 //
-// Each entry in `criteria` is one yes/no question about the final output, asked
-// and answered on its own. Write them so they can be answered from the output
-// alone — specific to this crew's job, not "is it well written".
-//
-// `task_criteria` and `agent_criteria` ask about one step instead: keyed by a
-// task's name or an agent's role, judged against that step's own output.
-//
-// `assertions` are checked in code, never by a judge: contains, not_contains,
-// regex, min_length, json_parses.
+// `criteria` — про финальный вывод (последняя задача, test_task).
+// `task_criteria` — про вывод конкретной задачи (по её имени).
+// `assertions` — проверяются кодом, без судьи: contains, not_contains, regex,
+// min_length, json_parses.
 {
   "schema": "crewai.eval/v1",
   "dataset": [
     {
       "id": "trace-1",
       "inputs": {},
-      "expected_output": "\u0413\u0440\u0430\u043c\u043e\u0442\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442 \u0441 \u0447\u0435\u0442\u043a\u043e \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u043e\u0439 \u0442\u043e\u0447\u043a\u043e\u0439 \u0437\u0440\u0435\u043d\u0438\u044f...",
+      "expected_output": "Файл с тестами pytest, покрывающими все четыре операции (add, subtract, multiply, divide), целые и десятичные числа и деление на ноль (ожидается ошибка).",
       "criteria": [
-        "The final output satisfies the task's expected output: \u0413\u0440\u0430\u043c\u043e\u0442\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442 \u0441 \u0447\u0435\u0442\u043a\u043e \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u043e\u0439 \u0442\u043e\u0447\u043a\u043e\u0439 \u0437\u0440\u0435\u043d\u0438\u044f..."
+        "Финальный вывод — это код тестов на pytest (а не просто описание или список багов)?",
+        "В тестах есть хотя бы один тест на каждую из четырёх операций: add, subtract, multiply, divide?",
+        "Среди тестов есть проверка, что деление на ноль вызывает ошибку?",
+        "Тесты покрывают и целые, и десятичные числа?"
+      ],
+      "task_criteria": {
+        "tz_task": [
+          "ТЗ содержит не более 10 пунктов?",
+          "В ТЗ указаны точные имена функций add, subtract, multiply, divide?",
+          "В ТЗ описано поведение при делении на ноль (должна возникать ошибка)?"
+        ],
+        "code_task": [
+          "Код содержит ровно четыре функции с именами add, subtract, multiply, divide?",
+          "Функции корректно работают и с целыми, и с десятичными числами?",
+          "При делении на ноль код вызывает ошибку (raise), а не возвращает значение?",
+          "Код написан на чистом Python, без сторонних библиотек?"
+        ],
+        "test_task": [
+          "Тесты написаны на pytest и содержат тест на каждую из четырёх операций?",
+          "Есть тест, проверяющий, что деление на ноль вызывает ошибку?",
+          "Тесты покрывают целые и десятичные числа?"
+        ]
+      },
+      "assertions": [
+        { "contains": "def test_" },
+        { "contains": "pytest" },
+        { "min_length": 50 }
       ]
     }
   ]

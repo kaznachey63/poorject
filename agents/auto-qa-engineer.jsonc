@@ -11,7 +11,7 @@
     "verbose": true,
     "allow_delegation": false,
     "max_rpm": 10,
-    "max_iter": 25,
+    "max_iter": 15,
     "max_retry_limit": 2,
     "respect_context_window": true,
     "memory": false,

@@ -63,8 +63,12 @@ class CalcFlow(Flow[CalcState]):
     @listen(develop)
     def review(self, code):
         prompt = (
-            "Напиши тесты на pytest для этого кода и запиши ТОЛЬКО в файл "
-            "calculator/test_calculator.py через FileWriterTool. Не создавай других файлов.\n\n"
+            "Ты QA в цикле разработки. Напиши тесты на pytest для этого кода и запиши "
+            "ТОЛЬКО в файл calculator/test_calculator.py через FileWriterTool. "
+            "Не создавай других файлов.\n"
+            "Если в коде есть баги — явно и коротко перечисли, что исправить "
+            "(это уйдёт разработчику). Если всё корректно — напиши в конце строку "
+            "'ВСЕ ТЕСТЫ ПРОШЛИ'.\n\n"
             f"Код:\n{code}"
         )
         self.state.review = qa.kickoff(prompt).raw
@@ -80,7 +84,9 @@ class CalcFlow(Flow[CalcState]):
     @listen("fix")
     def apply_fix(self, review):
         prompt = (
-            "Исправь ТОЛЬКО проблемные блоки по замечаниям QA, не переписывай всё.\n"
+            "Ты разработчик в цикле. QA нашёл замечания — исправь ТОЛЬКО указанные "
+            "проблемные блоки, не переписывай весь код. Верни исправленный код "
+            "(он уйдёт QA на перепроверку).\n"
             f"Замечания QA:\n{review}\n\nТекущий код:\n{self.state.code}"
         )
         self.state.code = dev.kickoff(prompt).raw

@@ -1,5 +1,5 @@
 import pytest
-from calculator import add, subtract, multiply, divide
+from calculator.calculator import add, subtract, multiply, divide
 
 
 def test_add_integers():
@@ -7,7 +7,7 @@ def test_add_integers():
 
 
 def test_add_floats():
-    assert add(2.5, 1.5) == 4.0
+    assert add(2.5, 3.5) == 6.0
 
 
 def test_subtract_integers():
@@ -15,7 +15,7 @@ def test_subtract_integers():
 
 
 def test_subtract_floats():
-    assert subtract(5.5, 2.5) == 3.0
+    assert subtract(5.5, 2.1) == 3.4
 
 
 def test_multiply_integers():
@@ -23,11 +23,11 @@ def test_multiply_integers():
 
 
 def test_multiply_floats():
-    assert multiply(2.5, 2.0) == 5.0
+    assert multiply(2.5, 4.0) == 10.0
 
 
 def test_divide_integers():
-    assert divide(6, 2) == 3.0
+    assert divide(6, 3) == 2
 
 
 def test_divide_floats():

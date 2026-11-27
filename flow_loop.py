@@ -52,12 +52,22 @@ class CalcFlow(Flow[CalcState]):
 
     @listen(begin)
     def develop(self, tz):
-        self.state.code = dev.kickoff(tz).raw
+        prompt = (
+            f"{tz}\n\n"
+            "Запиши код ТОЛЬКО в файл calculator/calculator.py через FileWriterTool. "
+            "Не создавай никаких других файлов. В файле — только Python-код."
+        )
+        self.state.code = dev.kickoff(prompt).raw
         return self.state.code
 
     @listen(develop)
     def review(self, code):
-        self.state.review = qa.kickoff(code).raw
+        prompt = (
+            "Напиши тесты на pytest для этого кода и запиши ТОЛЬКО в файл "
+            "calculator/test_calculator.py через FileWriterTool. Не создавай других файлов.\n\n"
+            f"Код:\n{code}"
+        )
+        self.state.review = qa.kickoff(prompt).raw
         self.state.iterations += 1
         return self.state.review
 
@@ -78,7 +88,12 @@ class CalcFlow(Flow[CalcState]):
 
     @listen(apply_fix)
     def recheck(self, code):
-        self.state.review = qa.kickoff(code).raw
+        prompt = (
+            "Проверь код тестами и запиши тесты ТОЛЬКО в calculator/test_calculator.py "
+            "через FileWriterTool. Не создавай других файлов.\n\n"
+            f"Код:\n{code}"
+        )
+        self.state.review = qa.kickoff(prompt).raw
         self.state.iterations += 1
         return self.state.review
 

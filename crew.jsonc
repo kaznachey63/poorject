@@ -1,7 +1,7 @@
 {
   "name": "poorject",
 
-  "agents": ["technical-writer", "python-developer", "auto-qa-engineer"],
+  "agents": ["technical-writer", "python-developer", "auto-qa-engineer", "git-committer"],
   "tasks": [
     {
       "name": "tz_task",
@@ -22,6 +22,13 @@
       "expected_output": "Файл calculator/test_calculator.py с чистым кодом pytest (без markdown и прозы), покрывающим все четыре операции, целые и десятичные числа и деление на ноль.",
       "agent": "auto-qa-engineer",
       "context": ["code_task"]
+    },
+    {
+      "name": "commit_task",
+      "description": "Код готов и тесты прошли. Закоммить изменения в git через инструмент Git Commit: файлы calculator/calculator.py и calculator/test_calculator.py, сообщение 'Готовый калькулятор: код + тесты'. Верни хеш коммита.",
+      "expected_output": "Хеш коммита или подтверждение, что изменения зафиксированы в git.",
+      "agent": "git-committer",
+      "context": ["code_task", "test_task"]
     }
   ],
 

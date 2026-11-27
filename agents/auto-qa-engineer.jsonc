@@ -6,7 +6,13 @@
   "tools": ["FileWriterTool", "FileReadTool", "custom:run_pytest"],
   "guardrail": "Тесты написаны на pytest, покрывают все четыре операции, целые и десятичные числа и деление на ноль (ожидается ошибка).",
   "guardrail_max_retries": 2,
-  "knowledge_sources": [],
+  "knowledge_sources": [
+    { "python": "knowledge_sources.calc_edge_cases" }
+  ],
+  "embedder": {
+    "provider": "openrouter",
+    "config": { "model_name": "nvidia/nemotron-3.5-embed-1b:free" }
+  },
   "settings": {
     "verbose": true,
     "allow_delegation": false,

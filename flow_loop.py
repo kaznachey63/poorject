@@ -1,0 +1,105 @@
+"""Flow-прототип: цикл «разработка <-> QA» с исправлением.
+
+Это демонстрация Flow (граф с циклом), в отличие от линейного crew.
+Шаги вызывают ТЕХ ЖЕ агентов, что и crew.jsonc (через load_agent).
+
+Запуск:
+    .venv\\Scripts\\python.exe flow_loop.py
+
+Логика:
+    begin -> develop -> review -> decide
+        decide == "fix"  -> fix -> recheck -> decide2
+        decide == "done" -> finish
+    (цикл повторяется, пока QA не одобрит или не упрёмся в лимит итераций)
+"""
+
+import os
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from crewai.flow import Flow, listen, router, start
+from crewai.project.json_loader import load_agent
+
+# .env (вручную, чтобы работало и без crewai CLI)
+for _line in Path(".env").read_text(encoding="utf-8").splitlines():
+    _line = _line.strip()
+    if "=" in _line and not _line.startswith("#"):
+        _k, _v = _line.split("=", 1)
+        os.environ.setdefault(_k.strip(), _v.strip())
+
+# Те же агенты, что в crew.jsonc
+dev = load_agent("agents/python-developer.jsonc", project_root=".")
+qa = load_agent("agents/auto-qa-engineer.jsonc", project_root=".")
+
+MAX_ITER = 3
+
+
+class CalcState(BaseModel):
+    tz: str = (
+        "Калькулятор: add, subtract, multiply, divide; целые и десятичные; "
+        "деление на ноль -> ошибка."
+    )
+    code: str = ""
+    review: str = ""
+    iterations: int = 0
+
+
+class CalcFlow(Flow[CalcState]):
+    @start()
+    def begin(self):
+        return self.state.tz
+
+    @listen(begin)
+    def develop(self, tz):
+        self.state.code = dev.kickoff(tz).raw
+        return self.state.code
+
+    @listen(develop)
+    def review(self, code):
+        self.state.review = qa.kickoff(code).raw
+        self.state.iterations += 1
+        return self.state.review
+
+    @router(review)
+    def decide(self, review):
+        if self._approved(review):
+            return "done"
+        return "fix"
+
+    @listen("fix")
+    def apply_fix(self, review):
+        prompt = (
+            "Исправь ТОЛЬКО проблемные блоки по замечаниям QA, не переписывай всё.\n"
+            f"Замечания QA:\n{review}\n\nТекущий код:\n{self.state.code}"
+        )
+        self.state.code = dev.kickoff(prompt).raw
+        return self.state.code
+
+    @listen(apply_fix)
+    def recheck(self, code):
+        self.state.review = qa.kickoff(code).raw
+        self.state.iterations += 1
+        return self.state.review
+
+    @router(recheck)
+    def decide2(self, review):
+        if self._approved(review):
+            return "done"
+        return "fix"
+
+    @listen("done")
+    def finish(self):
+        return self.state.code
+
+    def _approved(self, review: str) -> bool:
+        if self.state.iterations >= MAX_ITER:
+            return True
+        low = review.lower()
+        return "pass" in low or "все тесты" in low or "успешно" in low
+
+
+if __name__ == "__main__":
+    result = CalcFlow().kickoff()
+    print("=== FLOW DONE ===")
+    print(result)

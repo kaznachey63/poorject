@@ -3,7 +3,7 @@
   "goal": "Написать тесты на pytest, покрывающие все четыре операции, целые и десятичные числа и деление на ноль.",
   "backstory": "Внимательный QA-инженер: ищет крайние случаи и пишет тесты, которые ловят баги до релиза.",
   "llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
-  "tools": [],
+  "tools": ["FileWriterTool", "FileReadTool", "custom:run_pytest"],
   "guardrail": "Тесты написаны на pytest, покрывают все четыре операции, целые и десятичные числа и деление на ноль (ожидается ошибка).",
   "guardrail_max_retries": 2,
   "knowledge_sources": [],

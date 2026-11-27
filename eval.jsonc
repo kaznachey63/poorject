@@ -39,11 +39,10 @@
           "Тесты покрывают целые и десятичные числа?"
         ]
       },
-      "assertions": [
-        { "contains": "def test_" },
-        { "contains": "pytest" },
-        { "min_length": 50 }
-      ]
+      "assertions": {
+        "contains": ["def test_", "pytest"],
+        "min_length": 50
+      }
     }
   ]
 }

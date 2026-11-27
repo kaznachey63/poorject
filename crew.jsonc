@@ -11,19 +11,19 @@
     },
     {
       "name": "code_task",
-      "description": "Выполни каждый пункт ТЗ из контекста и напиши код на Python. Реализуй четыре функции: add, subtract, multiply, divide. Поддержи целые и десятичные числа. При делении на ноль вызывай ошибку (raise), а не возвращай значение. Без сторонних библиотек.",
-      "expected_output": "Код на Python: по одной функции на каждый пункт ТЗ.",
+      "description": "Выполни каждый пункт ТЗ из контекста и напиши код на Python. Реализуй четыре функции: add, subtract, multiply, divide. Поддержи целые и десятичные числа. При делении на ноль вызывай ошибку (raise), а не возвращай значение. Без сторонних библиотек. ВАЖНО: запиши результат ТОЛЬКО в файл calculator/calculator.py (это путь назначения). В файле должен быть ТОЛЬКО голый Python-код — без markdown-ограждений (```), без прозы, без заголовков и пояснений. Не создавай никаких других файлов. Не запускай код и тесты.",
+      "expected_output": "Файл calculator/calculator.py с чистым Python-кодом (без markdown и прозы): ровно четыре функции add, subtract, multiply, divide.",
       "agent": "python-developer",
       "context": ["tz_task"],
-      "output_file": "calculator.py"
+      "output_file": "calculator/calculator.py"
     },
     {
       "name": "test_task",
-      "description": "Напиши тесты на pytest для кода из контекста. Покрой все четыре операции, целые и десятичные числа, а также случай деления на ноль.",
-      "expected_output": "Файл с тестами pytest, покрывающими все четыре операции, целые и десятичные числа и деление на ноль.",
+      "description": "Напиши тесты на pytest для кода из контекста. Покрой все четыре операции, целые и десятичные числа, а также случай деления на ноль. ВАЖНО: запиши результат ТОЛЬКО в файл calculator/test_calculator.py (это путь назначения). В файле должен быть ТОЛЬКО голый Python-код — без markdown-ограждений (```), без прозы и пояснений. Не создавай никаких других файлов. Не запускай тесты.",
+      "expected_output": "Файл calculator/test_calculator.py с чистым кодом pytest (без markdown и прозы), покрывающим все четыре операции, целые и десятичные числа и деление на ноль.",
       "agent": "auto-qa-engineer",
       "context": ["code_task"],
-      "output_file": "test_calculator.py"
+      "output_file": "calculator/test_calculator.py"
     }
   ],
 

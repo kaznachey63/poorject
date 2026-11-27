@@ -11,8 +11,9 @@
 | **`tools/`** | 🛠️ Инструменты (для ребят) | `run_pytest.py` | Кастомные Python-инструменты (`custom:<name>` → `tools/<name>.py`), которые агенты могут вызывать |
 | **`knowledge/`** | 📚 База знаний (для ребят) | `calc_edge_cases.md` | Уникальные данные/справочники для RAG-подгрузки в контекст (метрики, домен, регламенты). Дубли из json не кладём |
 | **`skills/`** | 🎓 Навыки (для ребят) | `.gitkeep` (пусто) | Скиллы crewAI — переиспользуемые инструкции/процедуры, подключаются к агентам через `skills:` |
-| **`calculator/`** | 🧮 Результат пилота | `calculator.py`, `test_calculator.py` | Готовый код калькулятора и тесты (создаются агентами) |
-| **`docs/`** | 📝 Документация | `ROADMAP.md`, `tasks.md`, `tools.md`, `projectmap.md` | Служебные доки: роадмап, задачи, заметки, карта проекта |
+| **`src/poorject/`** | 🌊 Flow (оркестрация) | `main.py`, `__init__.py` | Flow по уставу (`src/<pkg>/main.py`, entrypoint `kickoff()`). Обёртка над `crew.jsonc`. Запуск: `crewai run` / `python src/poorject/main.py` |
+| **`calculator/`** | 🧮 Результат пилота | `calculator.py`, `test_calculator.py` | Готовый код калькулятора и тесты (создаются агентами в корне проекта) |
+| **`docs/`** | 📝 Документация | `tasks.md`, `tools.md`, `projectmap.md` | Служебные доки: задачи, заметки, карта проекта |
 
 ## 📄 Файлы
 
@@ -22,7 +23,7 @@
 | **`crew.jsonc`** | 🧠 Ядро crew | Главный конфиг: список агентов, задачи (`tz_task`→`code_task`→`test_task`), процесс `sequential`, модель менеджера, `memory`, `inputs` |
 | **`agents/*.jsonc`** | 🧑‍💼 Каждый агент | Конфиги конкретных агентов (см. папку `agents/` выше) |
 | **`eval.jsonc`** | ✅ Процесс оценки | Критерии «что значит хорошо»: `criteria`, `task_criteria`, `assertions` |
-| **`pyproject.toml`** | 📦 Проект / `uv` | Метаданные пакета, зависимости (`crewai[tools]`, `pytest`), Python-версия, `[tool.crewai]` |
+| **`pyproject.toml`** | 📦 Проект / `uv` | Метаданные пакета, зависимости (`crewai[tools]`, `pytest`), Python-версия, `[tool.crewai]` (`type = "flow"`) |
 | **`uv.lock`** | 🔒 `uv` | Зафиксированные версии зависимостей (должен быть в git — для воспроизводимости) |
 | **`.env`** | 🔑 Секреты (локально) | `MODEL` + `OPENROUTER_API_KEY`. В git НЕ попадает (в `.gitignore`), при деплое загружается в AMP |
 | **`.env.example`** | 🔑 Шаблон секретов | Имена переменных без значений — чтобы команда знала, что нужно. В git попадает |
@@ -36,6 +37,7 @@
 ## 🗺️ Как это всё связано (в двух словах)
 
 ```
+src/poorject/main.py (Flow, kickoff) ──оборачивает──► crew.jsonc
 crew.jsonc  ──читает──►  agents/*.jsonc   (кто ребята)
      │                          │
      └──► запускает по задачам ┘

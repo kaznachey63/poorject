@@ -19,6 +19,11 @@
   (например, «Донателло» → «Дана Телла», «AGENTS» → «Налыч»). Если имя или
   термин звучит странно — уточняю, а не додумываю.
 
+## Project conventions (правила проекта)
+
+- **Правило коммита:** нет открытых дискуссий → коммичу молча; есть открытые
+  вопросы/развилки → жду подтверждения Казначея.
+
 ## Working in this project
 
 CrewAI AMP (app.crewai.com) is where this project's runs are traced and evaluated, where the organization keeps its integrations, skills and agents, and where the project is deployed. The steps below use each of these where it fits.

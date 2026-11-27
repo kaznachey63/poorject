@@ -132,7 +132,8 @@ class CalculatorFlow(Flow[CalculatorState]):
         prompt = (
             "Код готов и тесты прошли. Закоммить изменения в git через инструмент "
             "Git Commit: файлы calculator/calculator.py и calculator/test_calculator.py, "
-            "сообщение 'Готовый калькулятор: код + тесты'. Верни хеш коммита."
+            "сообщение 'Готовый калькулятор: код + тесты', push=true (отправь в origin). "
+            "Верни хеш коммита и результат push."
         )
         self.state.committed = committer.kickoff(prompt).raw
         return self.state.committed

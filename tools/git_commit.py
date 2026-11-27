@@ -1,4 +1,4 @@
-"""Кастомный инструмент коммитера: коммитит файлы в git.
+"""Кастомный инструмент коммитера: коммитит и пушит файлы в git.
 
 Подключается к агенту через `custom:git_commit` в crew.jsonc.
 """
@@ -18,18 +18,28 @@ class GitCommitInput(BaseModel):
         default=["calculator"],
         description="Что коммитить: файлы или папки (по умолчанию calculator/).",
     )
+    push: bool = Field(
+        default=True,
+        description="Пушить ли после коммита в origin (по умолчанию да).",
+    )
 
 
 class GitCommitTool(BaseTool):
     name: str = "Git Commit"
     description: str = (
-        "Коммитит указанные файлы в git-репозиторий проекта. "
+        "Коммитит и пушит указанные файлы в git-репозиторий проекта. "
         "Используй В КОНЦЕ, когда код готов и тесты прошли: "
-        "зафиксируй calculator/calculator.py и calculator/test_calculator.py."
+        "зафиксируй calculator/calculator.py и calculator/test_calculator.py, "
+        "затем отправь в origin (push)."
     )
     args_schema: type[BaseModel] = GitCommitInput
 
-    def _run(self, message: str = "update", files: list[str] | None = None) -> str:
+    def _run(
+        self,
+        message: str = "update",
+        files: list[str] | None = None,
+        push: bool = True,
+    ) -> str:
         files = files or ["calculator"]
         try:
             add = subprocess.run(
@@ -50,10 +60,27 @@ class GitCommitTool(BaseTool):
             out = (commit.stdout + commit.stderr).strip()
             if commit.returncode != 0 and "nothing to commit" in out.lower():
                 return "Нечего коммитить (нет изменений)."
-            return out or f"returncode={commit.returncode}"
+
+            if not push:
+                return out or f"returncode={commit.returncode}"
+
+            push_res = subprocess.run(
+                ["git", "push"],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            push_out = (push_res.stdout + push_res.stderr).strip()
+            if push_res.returncode != 0:
+                return (
+                    (out or "Коммит сделан.")
+                    + "\nНо push не удался: "
+                    + (push_out or "нет вывода")
+                )
+            return (out or "Коммит сделан.") + "\nPush OK:\n" + push_out
         except FileNotFoundError:
             return "Ошибка: git не найден в системе."
         except subprocess.TimeoutExpired:
-            return "Ошибка: git commit превысил таймаут 60 секунд."
+            return "Ошибка: git превысил таймаут."
         except Exception as e:  # noqa: BLE001
-            return f"Ошибка git commit: {e}"
+            return f"Ошибка git: {e}"

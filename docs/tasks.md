@@ -14,9 +14,12 @@
   (знание подгружается), но free-модель факт **не применяет** (Decimal=0). Это урок:
   чтение ≠ применение.
 
-- **Flow по уставу (src/...).** Можно ли в рамках этого проекта сделать Flow как в
-  уставе (`src/<pkg>/main.py`)? И как тогда запускать — **не** `crewai run`, а как
-  (`crewai flow kickoff` / `python`)? Разобраться.
+- ✅ **Flow по уставу (src/...) — сделано для калькулятора.** Flow лежит в
+  `src/poorject/main.py` (entrypoint `kickoff()`), оборачивает существующий
+  `crew.jsonc` через `load_crew` (writer → developer → qa). `pyproject.toml`:
+  `type = "flow"`. Запуск: `crewai run` (CLI/AMP сами находят `src/<pkg>/main.py`),
+  либо `python src/poorject/main.py`, визуализация — `crewai flow plot`.
+  Осталось: прогнать `crewai run` + `crewai eval` из PowerShell (из WSL нельзя).
 
 ## На будущее (после пилота)
 

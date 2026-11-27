@@ -17,6 +17,5 @@ build-backend = "hatchling.build"
 only-include = ["agents", "crew.jsonc", "tools", "knowledge", "skills"]
 
 [tool.crewai]
-type = "crew"
-definition = "crew.jsonc"
+type = "flow"
 project_id = "4484f40e-b8c4-4bc4-9e3f-79e433ed0b74"

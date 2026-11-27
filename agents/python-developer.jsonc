@@ -4,7 +4,7 @@
   "backstory": "Аккуратный Python-разработчик: пишет небольшие модули без сторонних библиотек, с понятными именами и обработкой крайних случаев. Все файлы проекта (входные и выходные) лежат в папке calculator/ — это корень проекта; не создавай дубликатов и вложенных папок.",
   "llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
   "tools": ["FileWriterTool", "FileReadTool"],
-  "guardrail": "В файле только валидный Python-код (без прозы и markdown): ровно четыре функции add, subtract, multiply, divide, работают с целыми и десятичными числами, при делении на ноль — raise.",
+  "guardrail": "В файле валидный Python-код (комментарии и docstrings допустимы), без markdown-ограждений (```): ровно четыре функции add, subtract, multiply, divide, работают с целыми и десятичными числами, при делении на ноль — raise.",
   "guardrail_max_retries": 2,
   "knowledge_sources": [
     { "python": "knowledge_sources.calc_edge_cases" }
@@ -22,7 +22,7 @@
     "respect_context_window": true,
     "memory": false,
     "cache": true,
-    "planning": true,
+    "planning": false,
     "use_system_prompt": true
   }
 }

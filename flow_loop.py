@@ -115,6 +115,11 @@ class CalcFlow(Flow[CalcState]):
 
 
 if __name__ == "__main__":
-    result = CalcFlow().kickoff()
-    print("=== FLOW DONE ===")
+    flow = CalcFlow()
+    result = flow.kickoff()
+    print("\n" + "=" * 50)
+    print("✅ FLOW ЗАВЕРШЁН")
+    print(f"Итераций QA: {flow.state.iterations}")
+    print("=" * 50)
+    print("Финальный код (calculator/calculator.py):\n")
     print(result)

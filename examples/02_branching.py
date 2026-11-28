@@ -15,13 +15,11 @@ Conditional edge (`add_conditional_edges`) направляет поток в н
 
 import os
 
-from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
 
-load_dotenv(override=True)
+from llm import make_llm
 
 
 # Состояние графа — что течёт между узлами.
@@ -30,15 +28,6 @@ class State(TypedDict):
     question: str
     category: str
     answer: str
-
-
-def make_llm() -> ChatOpenAI:
-    """Общая чат-модель через OpenRouter (все узлы используют одну)."""
-    return ChatOpenAI(
-        model=os.environ["MODEL"],
-        api_key=os.environ["GROQ_API_KEY"],
-        base_url="https://api.groq.com/openai/v1",
-    )
 
 
 def classify(state: State) -> State:

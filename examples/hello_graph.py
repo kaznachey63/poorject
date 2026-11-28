@@ -7,15 +7,11 @@ StateGraph. Точка входа `01_main.py` импортирует отсюд
 Запуск — только через точку входа: examples\01_main.py
 """
 
-import os
-
-from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
 
-load_dotenv(override=True)
+from llm import make_llm
 
 
 # Инструкция модели — живёт здесь, в файле логики (можно менять отдельно от кода запуска).
@@ -32,11 +28,7 @@ class State(TypedDict):
 
 def ask_agent(state: State) -> State:
     """Узел графа: спрашивает у модели и кладёт ответ в состояние."""
-    llm = ChatOpenAI(
-        model=os.environ["MODEL"],
-        api_key=os.environ["GROQ_API_KEY"],
-        base_url="https://api.groq.com/openai/v1",
-    )
+    llm = make_llm()
     messages = [
         SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content=state["question"]),

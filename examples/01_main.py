@@ -1,8 +1,11 @@
-r"""Hello-world на LangGraph через OpenRouter.
+r"""Этап 1. Hello-world на LangGraph через OpenRouter (интерактивный).
 
 Минимальный StateGraph: один узел (node) вызывает чат-модель.
+В отличие от статичного примера, вопрос вводится вручную в консоли —
+можно гонять много вопросов подряд, пока не введёшь `exit`.
+
 Запуск (только Windows PowerShell):
-    .venv\Scripts\python.exe main.py
+    .venv\Scripts\python.exe examples\01_main.py
 """
 
 import os
@@ -16,7 +19,7 @@ from typing_extensions import TypedDict
 load_dotenv(override=True)
 
 
-# Состояние графа — что течёт между узлами. Пока одно поле.
+# Состояние графа — что течёт между узлами. Пока два поля.
 class State(TypedDict):
     question: str
     answer: str
@@ -44,8 +47,16 @@ def build_graph():
 
 def main() -> None:
     app = build_graph()
-    result = app.invoke({"question": "Ответь одним предложением: что такое LangGraph?"})
-    print(result["answer"])
+    print("Спрашивай что угодно (или 'exit' для выхода):\n")
+    while True:
+        question = input("Ты: ").strip()
+        if question.lower() in {"exit", "quit", "выход"}:
+            print("Пока!")
+            break
+        if not question:
+            continue
+        result = app.invoke({"question": question})
+        print(f"Бот: {result['answer']}\n")
 
 
 if __name__ == "__main__":

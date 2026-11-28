@@ -5,7 +5,7 @@
 ## Этапы
 
 - [x] **Этап 0.** База / окружение (venv, пакеты, OpenRouter).
-- [x] **Этап 1.** Hello-world и состояние (`main.py` — граф из одного узла).
+- [x] **Этап 1.** Hello-world и состояние (`examples/01_main.py` — интерактивный граф из одного узла).
 - [ ] **Этап 2.** Несколько узлов и ветвление (`examples/02_*.py`).
 - [ ] **Этап 3.** Инструменты (tools) и ReAct-агент.
 - [ ] **Этап 4.** Память и состояние (persistence, checkpointer).
@@ -16,4 +16,5 @@
 ## Заметки
 
 - Модель: `nvidia/nemotron-3-ultra-550b-a55b:free` (в `.env`, `MODEL`).
+- Fallback model: `baidu/ernie-5.5-flash-preview:free`.
 - OpenRouter отвечает, импорты `langgraph` / `langchain-openai` проверены.

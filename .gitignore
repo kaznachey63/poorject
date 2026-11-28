@@ -1,8 +1,11 @@
-.env
-.venv/
 __pycache__/
+*.pyc
 .pytest_cache/
-.DS_Store
-report.md
-.crewai/
-calculator_flow.html
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.env

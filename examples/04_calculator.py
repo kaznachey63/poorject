@@ -1,14 +1,13 @@
-r"""Этап 4. Проект «Калькулятор» — банда агентов с инструментами.
+r"""Этап 4 (v3). Калькулятор — банда с ВНУТРЕННИМ ЦИКЛОМ (code-based).
 
-Как в crewai, но на Microsoft Agent Framework:
-    python-developer -> qa-engineer -> git-committer
+Цикл (детерминированный, управляется кодом — не хрупкий граф):
+    technical_writer (ТЗ) -> developer (код) -> qa (тесты)
+    -> ЦИКЛ: пока pytest падает -> developer исправляет -> снова pytest
+    -> pytest зелёный -> committer (commit + push)
 
-Инструменты (реальные, с побочными эффектами):
-    write_file   — записать файл (calculator/calculator.py, test_calculator.py)
-    run_pytest   — запустить тесты
-    git_commit   — закоммитить результат
-
-ВНИМАНИЕ: git_commit реально коммитит в репозиторий (ветка agent-framework).
+Почему code-based: free-модели (ernie/nemotron) в WorkflowBuilder (граф) не
+вызывают инструменты надёжно. Код решает цикл — это надёжно и масштабируется
+(больше агентов/задание — цикл тот же).
 
 Запуск (только Windows PowerShell):
     .venv\Scripts\python.exe examples\04_calculator.py
@@ -22,12 +21,12 @@ from pathlib import Path
 
 from agent_framework import Agent, tool
 from agent_framework.openai import OpenAIChatCompletionClient
-from agent_framework.orchestrations import SequentialBuilder
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_ITER = 4  # защита от зацикливания
 
 
 # ---------- Инструменты ----------
@@ -41,24 +40,24 @@ def write_file(path: str, content: str) -> str:
 
 
 @tool
-def run_pytest(path: str) -> str:
-    """Запустить pytest по файлу/папке и вернуть результат."""
+def git_commit(message: str) -> str:
+    """Закоммитить и запушить (от имени коммитера)."""
+    subprocess.run(["git", "add", "-A"], cwd=ROOT, capture_output=True, text=True)
+    subprocess.run(
+        ["git", "commit", "-m", message, "--author=committer <committer@agent.local>"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    r = subprocess.run(["git", "push"], cwd=ROOT, capture_output=True, text=True)
+    return (r.stdout + r.stderr)[-500:]
+
+
+def run_pytest(path: str) -> tuple[bool, str]:
+    """Прогнать pytest (код решает цикл, не LLM). Возвращает (ok, вывод)."""
     r = subprocess.run(
         [sys.executable, "-m", "pytest", path, "-q"],
         cwd=ROOT, capture_output=True, text=True,
     )
-    return (r.stdout + r.stderr)[-1500:]
-
-
-@tool
-def git_commit(message: str) -> str:
-    """Закоммитить всё в репозиторий с сообщением (от имени коммитера)."""
-    subprocess.run(["git", "add", "-A"], cwd=ROOT, capture_output=True, text=True)
-    r = subprocess.run(
-        ["git", "commit", "-m", message, "--author=committer <committer@agent.local>"],
-        cwd=ROOT, capture_output=True, text=True,
-    )
-    return (r.stdout + r.stderr)[-500:]
+    return r.returncode == 0, (r.stdout + r.stderr)[-1200:]
 
 
 def make_client() -> OpenAIChatCompletionClient:
@@ -70,26 +69,22 @@ def make_client() -> OpenAIChatCompletionClient:
 
 
 async def main() -> None:
+    writer = Agent(
+        name="technical_writer",
+        client=make_client(),
+        instructions="Ты технический писатель. Напиши короткое ТЗ (3-4 строки): калькулятор с add, subtract, multiply, divide; деление на ноль — ошибка.",
+    )
     developer = Agent(
         name="developer",
         client=make_client(),
-        instructions=(
-            "Ты python-developer. Через инструмент write_file создай файл "
-            "calculator/calculator.py с функциями add, subtract, multiply, divide. "
-            "Пиши полный код прямо в content."
-        ),
+        instructions="Ты python-developer. Создай/исправь calculator/calculator.py через инструмент write_file. Если дают замечания — исправь код.",
         tools=[write_file],
     )
     qa = Agent(
         name="qa",
         client=make_client(),
-        instructions=(
-            "Ты qa-engineer. Через write_file создай calculator/test_calculator.py "
-            "с тестами (pytest) для всех функций. Затем вызови run_pytest для "
-            "calculator/test_calculator.py. Если тесты падают — исправь код через write_file "
-            "и снова run_pytest."
-        ),
-        tools=[write_file, run_pytest],
+        instructions="Ты qa. Создай calculator/test_calculator.py через write_file (pytest-тесты на все функции).",
+        tools=[write_file],
     )
     committer = Agent(
         name="committer",
@@ -98,22 +93,30 @@ async def main() -> None:
         tools=[git_commit],
     )
 
-    workflow = SequentialBuilder(
-        name="calculator",
-        participants=[developer, qa, committer],
-        chain_only_agent_responses=True,
-    ).build()
+    # 1. ТЗ
+    tz = str(await writer.run("Напиши ТЗ для калькулятора (add, subtract, multiply, divide)."))
+    print("[technical_writer]:", tz[:200])
 
-    result = await workflow.run(
-        "Создай калькулятор (add, subtract, multiply, divide) с тестами и закоммить."
-    )
+    # 2. developer пишет код
+    await developer.run(f"ТЗ:\n{tz}\nСоздай calculator/calculator.py через write_file.")
+    print("[developer]: код записан")
 
-    print("\n=== Ход каждого агента ===")
-    for event in result:
-        if event.type == "executor_completed" and event.executor_id and event.executor_id != "input-conversation":
-            data = event.data
-            resp = data[-1] if isinstance(data, list) else data
-            print(f"\n[{event.executor_id}]:", resp)
+    # 3. qa пишет тесты
+    await qa.run("Создай calculator/test_calculator.py через write_file (pytest).")
+    print("[qa]: тесты записаны")
+
+    # 4. ВНУТРЕННИЙ ЦИКЛ: пока pytest падает — developer исправляет
+    for i in range(1, MAX_ITER + 1):
+        ok, out = run_pytest("calculator/test_calculator.py")
+        print(f"[pytest {i}]:", "PASS ✅" if ok else "FAIL ❌")
+        if ok:
+            break
+        print(f"[цикл {i}] -> developer исправляет по замечаниям pytest")
+        await developer.run(f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator/calculator.py через write_file.")
+
+    # 5. committer (commit + push)
+    await committer.run("Вызови git_commit с сообщением «feat: калькулятор + тесты».")
+    print("[committer]: готово (commit + push)")
 
 
 if __name__ == "__main__":

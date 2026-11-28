@@ -1,26 +1,26 @@
-# poorject
+# Calculator
 
-Песочница для изучения фреймворков ИИ-агентов. Каждая ветка — отдельный
-инструмент, со своим примером проекта.
+Simple calculator with basic arithmetic operations: add, subtract, multiply, divide.
 
-## Ветки
-
-| Ветка      | Инструмент / фреймворк        | Статус              |
-| ---------- | ----------------------------- | ------------------- |
-| `crewai`   | CrewAI (JSON-first crew)      | готовый пример      |
-| `autogen`  | AutoGen (Microsoft)           | в планах            |
-| `langgraph`| LangGraph                     | в планах            |
-
-## Как устроено
-
-- `master` — чистая база (только этот README и `.gitignore`).
-- Каждая новая ветка создаётся от `master` и наполняется своим проектом.
-- Один и тот же учебный пример (калькулятор) переиспользуется от ветки к ветке,
-  чтобы сравнивать подходы разных фреймворков на одной задаче.
-
-## Начало работы с веткой
+## Installation
 
 ```bash
-git checkout crewai        # или autogen / langgraph
-# ...дальше инструкции в README конкретной ветки
+pip install -e .
+```
+
+## Usage
+
+```python
+from calculator import add, subtract, multiply, divide
+
+add(2, 3)        # 5
+subtract(5, 3)   # 2
+multiply(3, 4)   # 12
+divide(10, 2)    # 5.0
+```
+
+## Testing
+
+```bash
+pytest
 ```

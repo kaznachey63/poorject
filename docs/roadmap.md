@@ -30,7 +30,7 @@
 - Несколько узлов: `classify → math_agent / general_agent`.
 - **Conditional edges** (`add_conditional_edges`) — граф выбирает путь по состоянию.
 - Функция-условие (`route_by_category`) возвращает имя следующего узла.
-- (Reducers `Annotated[list, add]` — накопление полей — разобрано в `02b_reducers.py`.)
+- (Reducers `Annotated[list, add]` — накопление полей — ⏸ **ПАУЗА**: `02b_reducers.py` разобрать наглядно позже.)
 - **Результат:** умеешь делать разветвлённые графы и копить состояние.
 
 ## Этап 3. Инструменты (tools) и ReAct-агент

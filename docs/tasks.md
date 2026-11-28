@@ -7,7 +7,7 @@
 - [x] **Этап 0.** База / окружение (venv, пакеты, OpenRouter).
 - [x] **Этап 1.** Hello-world и состояние (`examples/01_main.py` — интерактивный граф из одного узла).
 - [x] **Этап 2.** Несколько узлов и ветвление (`examples/02_branching.py`).
-- [x] **Этап 2b.** Reducers — накопление состояния (`examples/02b_reducers.py`).
+- [ ] **Этап 2b.** ⏸ **ПАУЗА** — reducers (`examples/02b_reducers.py`). Вернуться и разобрать наглядно.
 - [ ] **Этап 3.** Инструменты (tools) и ReAct-агент.
 - [ ] **Этап 4.** Память и состояние (persistence, checkpointer).
 - [ ] **Этап 5.** Банда агентов (multi-agent, supervisor).

@@ -1,8 +1,14 @@
-# 🚀 CrewAI — продвинутые фишки (что ещё не трогали)
+# 🚀 CrewAI — фишки, которые ещё не прошли (базовые + продвинутые)
 
-> Продвинутые возможности CrewAI, которые мы **не** трогали в пилоте-калькуляторе.
-> Составил Донателло для Казначея. 🐢
+> Что мы **не** трогали в пилоте-калькуляторе. Составил Донателло для Казначея. 🐢
 > Официальные доки: https://docs.crewai.com/en/concepts/<feature>
+
+## Базовые (ещё не трогали)
+
+1. **Structured output** — `Task(output_pydantic=Model)` / `output_json=Model`; результат в `result.pydantic` / `.json_dict` (мы использовали только `.raw`).
+2. **Async и batch** — `await crew.akickoff(...)`, `kickoff_for_each(inputs=[...])` (один crew на много входов), `akickoff_for_each`.
+3. **Memory (базово)** — `Crew(memory=True)` для crew; в Flow — `self.remember()` / `self.recall()`.
+4. **Files** — `kickoff(input_files={"chart": ImageFile(source="chart.png")})` (`from crewai_files import ImageFile`).
 
 ## Продвинутые фишки (по пунктам)
 

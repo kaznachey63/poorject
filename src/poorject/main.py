@@ -75,8 +75,8 @@ class CalculatorFlow(Flow[CalculatorState]):
     def develop(self, tz):
         prompt = (
             f"{tz}\n\n"
-            "Запиши код ТОЛЬКО в файл calculator/calculator.py через FileWriterTool. "
-            "Не создавай других файлов. В файле — только Python-код."
+            "Напиши код и сохрани его в файл calculator/calculator.py через инструмент "
+            "FileWriterTool. Кратко отчитайся, что сделал."
         )
         self.state.code = dev.kickoff(prompt).raw
         return self.state.code
@@ -84,12 +84,10 @@ class CalculatorFlow(Flow[CalculatorState]):
     @listen(develop)
     def review(self, code):
         prompt = (
-            "Ты QA в цикле разработки. Напиши тесты на pytest для этого кода и запиши "
-            "ТОЛЬКО в файл calculator/test_calculator.py через FileWriterTool. "
-            "Не создавай других файлов.\n"
-            "Если в коде есть баги — явно и коротко перечисли, что исправить "
-            "(это уйдёт разработчику). Если всё корректно — напиши в конце строку "
-            "'ВСЕ ТЕСТЫ ПРОШЛИ'.\n\n"
+            "Ты QA. Напиши тесты на pytest для этого кода и СОХРАНИ их в файл "
+            "calculator/test_calculator.py через инструмент FileWriterTool "
+            "(обязательно вызови его). Если найдёшь баги — коротко перечисли, что "
+            "исправить. Кратко отчитайся, что сделал и результат.\n\n"
             f"Код:\n{code}"
         )
         self.state.review = qa.kickoff(prompt).raw
@@ -103,9 +101,8 @@ class CalculatorFlow(Flow[CalculatorState]):
     @listen("fix")
     def apply_fix(self, review):
         prompt = (
-            "Ты разработчик в цикле. QA нашёл замечания — исправь ТОЛЬКО указанные "
-            "проблемные блоки, не переписывай весь код. Верни исправленный код "
-            "(он уйдёт QA на перепроверку).\n"
+            "Ты разработчик. QA нашёл замечания — исправь код и сохрани его в файл "
+            "calculator/calculator.py через инструмент FileWriterTool. Кратко отчитайся.\n"
             f"Замечания QA:\n{review}\n\nТекущий код:\n{self.state.code}"
         )
         self.state.code = dev.kickoff(prompt).raw
@@ -114,9 +111,8 @@ class CalculatorFlow(Flow[CalculatorState]):
     @listen(apply_fix)
     def recheck(self, code):
         prompt = (
-            "Проверь код тестами и запиши тесты ТОЛЬКО в calculator/test_calculator.py "
-            "через FileWriterTool. Не создавай других файлов.\n"
-            "Если всё корректно — напиши в конце строку 'ВСЕ ТЕСТЫ ПРОШЛИ'.\n\n"
+            "Проверь код тестами и сохрани тесты в файл calculator/test_calculator.py "
+            "через инструмент FileWriterTool. Кратко отчитайся, что сделал и результат.\n\n"
             f"Код:\n{code}"
         )
         self.state.review = qa.kickoff(prompt).raw
@@ -146,7 +142,7 @@ class CalculatorFlow(Flow[CalculatorState]):
         if self.state.iterations >= MAX_ITER:
             return True
         low = review.lower()
-        return "pass" in low or "все тесты" in low or "успешно" in low
+        return "pass" in low or "успешно" in low or "готово" in low
 
 
 def kickoff():

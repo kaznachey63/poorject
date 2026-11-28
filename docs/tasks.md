@@ -3,15 +3,14 @@
 ## Статус этапов (roadmap)
 
 - [x] **Этап 0. База** — venv, agent-framework, OpenRouter, hello-world.
-- [ ] **Этап 1. Ядро** — Agent / ChatMessage / Thread, многоходовой диалог.
+- [x] **Этап 1. Ядро** — Agent / Message / AgentSession, многоходовой диалог (`examples/01_core.py`).
 - [ ] **Этап 2. Инструменты** — `@tool`, function calling.
 - [ ] **Этап 3. Банда (Workflow)** — граф-оркестрация, роли.
 - [ ] **Этап 4. Проект «Калькулятор»** — перенос примера из crewai.
 - [ ] **Этап 5. Продвинутое** — human-in-the-loop, checkpointing, memory.
 
 ## Текущая задача
-Следующий шаг — **Этап 1**: минимальный пример на ядре MAF
-(понять Agent / ChatMessage / Thread изнутри).
+Следующий шаг — **Этап 2**: минимальный пример с `@tool` (function calling).
 
 ## Заметки
 - Модель `baidu/ernie-5.5-flash-preview:free` — без function calling.

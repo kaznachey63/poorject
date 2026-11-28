@@ -34,8 +34,8 @@ def ask_agent(state: State) -> State:
     """Узел графа: спрашивает у модели и кладёт ответ в состояние."""
     llm = ChatOpenAI(
         model=os.environ["MODEL"],
-        api_key=os.environ["OPENROUTER_API_KEY"],
-        base_url="https://openrouter.ai/api/v1",
+        api_key=os.environ["GROQ_API_KEY"],
+        base_url="https://api.groq.com/openai/v1",
     )
     messages = [
         SystemMessage(content=SYSTEM_PROMPT),

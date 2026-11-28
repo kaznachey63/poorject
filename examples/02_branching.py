@@ -36,8 +36,8 @@ def make_llm() -> ChatOpenAI:
     """Общая чат-модель через OpenRouter (все узлы используют одну)."""
     return ChatOpenAI(
         model=os.environ["MODEL"],
-        api_key=os.environ["OPENROUTER_API_KEY"],
-        base_url="https://openrouter.ai/api/v1",
+        api_key=os.environ["GROQ_API_KEY"],
+        base_url="https://api.groq.com/openai/v1",
     )
 
 

@@ -20,7 +20,7 @@
 
 - **Коммит:** нет открытых дискуссий → коммичу молча; есть открытые вопросы/развилки →
   жду подтверждения Казначея.
-- **Запуск — только из Windows PowerShell, NEVER из WSL** (WSL-uv ломает Windows `.venv`).
+- **Запуск — только из Windows PowerShell, никогда из WSL** (WSL-uv ломает Windows `.venv`).
 - `.env` (ключи) в `.gitignore` — не коммитим. Ключ OpenRouter — `OPENROUTER_API_KEY`.
 - `.venv` — общий для всех веток (в `.gitignore`), пересоздаётся по необходимости.
 

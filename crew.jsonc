@@ -11,15 +11,15 @@
     },
     {
       "name": "code_task",
-      "description": "Выполни каждый пункт ТЗ из контекста и напиши код на Python. Реализуй четыре функции: add, subtract, multiply, divide. Поддержи целые и десятичные числа. При делении на ноль вызывай ошибку (raise), а не возвращай значение. Без сторонних библиотек. ОБЯЗАТЕЛЬНО: вызови инструмент FileWriterTool и запиши код в файл calculator/calculator.py. В файле — ТОЛЬКО голый Python-код, без markdown-ограждений (```), без прозы и заголовков. Твой финальный ответ — ТОЛЬКО сам код или слово 'готово', НИКАКОЙ прозы. Не создавай других файлов. Не запускай код и тесты.",
-      "expected_output": "Файл calculator/calculator.py с чистым Python-кодом (без markdown и прозы): ровно четыре функции add, subtract, multiply, divide.",
+      "description": "По ТЗ из контекста реализуй четыре функции: add, subtract, multiply, divide (целые и десятичные; деление на ноль — ошибка). Сохрани код в файл calculator/calculator.py через инструмент FileWriterTool. Кратко отчитайся, что сделал.",
+      "expected_output": "Файл calculator/calculator.py с четырьмя функциями add, subtract, multiply, divide.",
       "agent": "python-developer",
       "context": ["tz_task"]
     },
     {
       "name": "test_task",
-      "description": "Напиши тесты на pytest для кода из контекста. Покрой все четыре операции, целые и десятичные числа, а также случай деления на ноль. ОБЯЗАТЕЛЬНО: вызови инструмент FileWriterTool и запиши код в файл calculator/test_calculator.py. В файле — ТОЛЬКО голый Python-код, без markdown-ограждений (```), без прозы. Твой финальный ответ — ТОЛЬКО сам код или слово 'готово', НИКАКОЙ прозы. Не создавай других файлов. Прогоняй тесты инструментом Run Pytest.",
-      "expected_output": "Файл calculator/test_calculator.py с чистым кодом pytest (без markdown и прозы), покрывающим все четыре операции, целые и десятичные числа и деление на ноль.",
+      "description": "Напиши тесты на pytest (минимум по одному на каждую из четырёх функций; целые, десятичные, деление на ноль). Сохрани тесты в файл calculator/test_calculator.py через инструмент FileWriterTool и прогони их инструментом Run Pytest. Если тесты прошли — кратко отчитайся; если есть баги — перечисли, что исправить.",
+      "expected_output": "Файл calculator/test_calculator.py с тестами на все четыре операции, целые/десятичные и деление на ноль; результат прогона pytest.",
       "agent": "auto-qa-engineer",
       "context": ["code_task"]
     },
@@ -33,7 +33,7 @@
   ],
 
   "process": "sequential",
-  "verbose": true,
+  "verbose": false,
   "manager_llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
   "memory": false,
   "inputs": {}

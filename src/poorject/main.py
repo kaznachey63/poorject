@@ -84,10 +84,10 @@ class CalculatorFlow(Flow[CalculatorState]):
     @listen(develop)
     def review(self, code):
         prompt = (
-            "Ты QA. Напиши тесты на pytest для этого кода и СОХРАНИ их в файл "
-            "calculator/test_calculator.py через инструмент FileWriterTool "
-            "(обязательно вызови его). Если найдёшь баги — коротко перечисли, что "
-            "исправить. Кратко отчитайся, что сделал и результат.\n\n"
+            "Ты QA. Напиши тесты на pytest для этого кода и сохрани их в файл "
+            "calculator/test_calculator.py через инструмент FileWriterTool. "
+            "Прогони тесты инструментом Run Pytest. Если тесты прошли — кратко "
+            "отчитайся; если есть баги — перечисли, что исправить.\n\n"
             f"Код:\n{code}"
         )
         self.state.review = qa.kickoff(prompt).raw
@@ -111,8 +111,10 @@ class CalculatorFlow(Flow[CalculatorState]):
     @listen(apply_fix)
     def recheck(self, code):
         prompt = (
-            "Проверь код тестами и сохрани тесты в файл calculator/test_calculator.py "
-            "через инструмент FileWriterTool. Кратко отчитайся, что сделал и результат.\n\n"
+            "Проверь код тестами: сохрани тесты в файл calculator/test_calculator.py "
+            "через инструмент FileWriterTool и прогони их инструментом Run Pytest. "
+            "Если тесты прошли — кратко отчитайся; если есть баги — перечисли, что "
+            "исправить.\n\n"
             f"Код:\n{code}"
         )
         self.state.review = qa.kickoff(prompt).raw

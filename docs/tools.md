@@ -14,17 +14,20 @@ $env:PYTHONIOENCODING='utf-8'
 
 ## Окружение
 - Python: `.venv\Scripts\python.exe`
-- Пакеты: `autogen-agentchat`, `autogen-core`, `autogen-ext[openai]`, `python-dotenv`
+- Пакеты: `agent-framework`, `python-dotenv`
 - Доустановить: `.venv\Scripts\python.exe -m pip install <пакет>`
 
 ## OpenRouter
-- Клиент: `from autogen_ext.models.openai import OpenAIChatCompletionClient`
+- Клиент: `from agent_framework.openai import OpenAIChatCompletionClient`
+  (chat completions — OpenRouter его поддерживает; `OpenAIChatClient` использует
+  Responses API и даёт 401 на OpenRouter).
 - `base_url="https://openrouter.ai/api/v1"`
 - `api_key` из `OPENROUTER_API_KEY` (`.env`)
 - `model` из `MODEL` (`.env`)
-- Для не-OpenAI моделей обязателен `model_info` (vision/function_calling/json_output/structured_output/family).
+- `load_dotenv(override=True)` — обязательно (системная переменная перебивает `.env`).
 
 ## Полезное
-- Документация: https://microsoft.github.io/autogen/stable/
+- Документация: https://learn.microsoft.com/en-us/agent-framework/overview/
+- Миграция с AutoGen: https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/
 - Модели OpenRouter: https://openrouter.ai/models
 - `.env` — единый для всех веток (в `.gitignore`).

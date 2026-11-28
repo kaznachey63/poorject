@@ -1,8 +1,8 @@
-# Roadmap: AutoGen (от ядра к «банде» агентов)
+# Roadmap: Microsoft Agent Framework (от ядра к «банде» агентов)
 
-Цель — освоить AutoGen так, чтобы ты мог **самостоятельно** собирать
-мультиагентные системы без подсказок. Идём от простого к сложному, каждый
-этап = маленький рабочий пример в папке `examples/`.
+Цель — освоить Microsoft Agent Framework (MAF, преемник AutoGen и Semantic Kernel)
+так, чтобы ты мог **самостоятельно** собирать мультиагентные системы без подсказок.
+Идём от простого к сложному, каждый этап = маленький рабочий пример в `examples/`.
 
 > Модель и ключ — в `.env` (`MODEL`, `OPENROUTER_API_KEY`). Запуск — только
 > из Windows PowerShell: `.venv\Scripts\python.exe <файл>.py`.
@@ -10,42 +10,42 @@
 ---
 
 ## Этап 0. База / окружение ✅ (сделано)
-- venv + `autogen-agentchat` + `autogen-ext[openai]` + `python-dotenv`.
-- OpenRouter через `OpenAIChatCompletionClient`.
-- Hello-world (`main.py`) — модель отвечает.
+- venv + `agent-framework` + `python-dotenv`.
+- OpenRouter через `OpenAIChatCompletionClient` (chat completions, не Responses).
+- Hello-world (`main.py`) — агент отвечает.
 
-## Этап 1. Ядро (`autogen-core`) — фундамент
-Понять, из чего состоит агент «под капотом»:
-- `Agent`, `Message`, `Runtime` — базовые сущности.
-- `ModelClient` — как агент ходит в LLM.
-- Простой агент **без** Team, один запрос.
-- **Результат:** понимаешь, как устроен агент изнутри.
+## Этап 1. Ядро — фундамент
+Понять базовые сущности MAF:
+- `Agent` / `ChatAgent` — агент с инструкциями и клиентом.
+- `ChatMessage` — единый тип сообщения (роли USER/ASSISTANT/TOOL/SYSTEM).
+- `Thread` — состояние диалога (многоходовой разговор).
+- **Результат:** понимаешь, как устроен агент и как держать контекст.
 
-## Этап 2. AgentChat (`autogen-agentchat`) — инструменты
-Высокоуровневый API, которым ты будешь пользоваться чаще всего:
-- `AssistantAgent` (уже пробовали).
-- **Tools / function calling** — дать агенту инструмент (например, функцию-калькулятор).
-- `Termination` — условия остановки.
+## Этап 2. Инструменты (`@tool`)
+Дать агенту инструменты:
+- Декоратор `@tool` — функция становится инструментом (схема выводится авто).
+- Function calling — агент сам решает, когда вызвать инструмент.
+- Hosted tools (code interpreter, web search) — обзор.
 - **Результат:** умеешь давать агенту инструменты.
 
-## Этап 3. Банда агентов (Multi-agent Team)
-То, ради чего AutoGen и создавался — несколько агентов с ролями:
-- `RoundRobinGroupChat` — агенты говорят по очереди.
-- `SelectorGroupChat` — агент-селектор решает, чей ход.
+## Этап 3. Банда агентов (Workflow)
+То, ради чего MAF создавался — несколько агентов:
+- `Workflow` — граф-based оркестрация (типизированный граф, рёбра, executor'ы).
+- Оркестрации: sequential, parallel, magentic.
 - Роли: `developer`, `reviewer`, `tester` (как в crewai).
 - **Результат:** собираешь «банду» из нескольких агентов.
 
 ## Этап 4. Проект «Калькулятор» (перенос примера из crewai)
-Повторяем то, что было в crewai, но на AutoGen — чтобы сравнить подходы:
+Повторяем то, что было в crewai, но на MAF — чтобы сравнить подходы:
 - Банда: `python-developer` пишет калькулятор, `qa-engineer` пишет/гоняет тесты,
   `git-committer` коммитит.
 - Инструменты: `run_pytest`, `git_commit` (как в crewai `tools/`).
-- **Результат:** тот же калькулятор, но на AutoGen. Сравнение с crewai.
+- **Результат:** тот же калькулятор, но на MAF. Сравнение с crewai.
 
 ## Этап 5. Продвинутое (крепкая база)
-- Human-in-the-loop (`UserProxyAgent`, подтверждения).
-- Structured output (типизированные ответы).
-- Memory / state между запусками.
+- Human-in-the-loop (approvals, pause/resume).
+- Checkpointing / state (долгоживущие процессы).
+- Memory / thread persistence.
 - **Результат:** самостоятельная работа, уверенное чтение документации.
 
 ---
@@ -56,4 +56,5 @@
 3. Отмечаешь прогресс в `docs/tasks.md`.
 4. Переходишь к следующему этапу.
 
-> Документация: https://microsoft.github.io/autogen/stable/ (раздел Core / AgentChat).
+> Документация: https://learn.microsoft.com/en-us/agent-framework/overview/
+> Миграция с AutoGen: https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/

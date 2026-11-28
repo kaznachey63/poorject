@@ -1,4 +1,4 @@
-r"""Hello-world на AutoGen через OpenRouter.
+r"""Hello-world на Microsoft Agent Framework через OpenRouter.
 
 Запуск (только Windows PowerShell):
     .venv\Scripts\python.exe main.py
@@ -7,11 +7,11 @@ r"""Hello-world на AutoGen через OpenRouter.
 import asyncio
 import os
 
-from autogen_agentchat.agents import AssistantAgent
-from autogen_ext.models.openai import OpenAIChatCompletionClient
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatCompletionClient
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 
 async def main() -> None:
@@ -19,21 +19,16 @@ async def main() -> None:
         model=os.environ["MODEL"],
         api_key=os.environ["OPENROUTER_API_KEY"],
         base_url="https://openrouter.ai/api/v1",
-        # OpenRouter-модель не OpenAI, поэтому описываем её возможности явно:
-        model_info={
-            "vision": False,
-            "function_calling": False,
-            "json_output": False,
-            "structured_output": False,
-            "family": "unknown",
-        },
     )
 
-    agent = AssistantAgent(name="assistant", model_client=client)
-    result = await agent.run(task="Ответь одним предложением: что такое AutoGen?")
+    agent = Agent(
+        name="assistant",
+        client=client,
+        instructions="Ты дружелюбный помощник. Отвечай кратко, одним предложением.",
+    )
 
-    print(result.messages[-1].content)
-    await client.close()
+    result = await agent.run("Ответь одним предложением: что такое Microsoft Agent Framework?")
+    print(result)
 
 
 if __name__ == "__main__":

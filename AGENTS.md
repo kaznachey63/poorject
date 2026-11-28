@@ -1,7 +1,8 @@
 # AGENTS.md: работа в ветке `autogen`
 
-> Ветка `autogen` — изучение AutoGen (Microsoft) на примере проекта «калькулятор».
-> Каждая ветка репо `poorject` = отдельный инструмент ИИ-агентов.
+> Ветка `autogen` — изучение **Microsoft Agent Framework** (преемник AutoGen)
+> на примере проекта «калькулятор». Каждая ветка репо `poorject` = отдельный
+> инструмент ИИ-агентов.
 
 ## Кто мы (обращение)
 
@@ -20,10 +21,10 @@
 
 ## Структура ветки
 
-- `main.py` — hello-world (точка входа, Minimal-пример).
+- `main.py` — hello-world на Microsoft Agent Framework (точка входа).
 - `examples/` — примеры по этапам roadmap (появляются по ходу).
 - `docs/` — заметки для ориентации:
-  - `roadmap.md` — план изучения AutoGen по этапам.
+  - `roadmap.md` — план изучения Agent Framework по этапам.
   - `projectmap.md` — карта проекта.
   - `tasks.md` — прогресс/задачи.
   - `tools.md` — полезные команды и заметки.
@@ -39,10 +40,11 @@ cd C:\Users\kaznachey\Desktop\develop\poorject
 
 - Модель — в `.env`, переменная `MODEL` (сейчас `baidu/ernie-5.5-flash-preview:free`).
 - Ключ — в `.env`, переменная `OPENROUTER_API_KEY`.
-- OpenRouter цепляется через `OpenAIChatCompletionClient` с `base_url="https://openrouter.ai/api/v1"`.
-- Для не-OpenAI моделей нужен `model_info` (см. `main.py`).
+- OpenRouter цепляется через `OpenAIChatCompletionClient` (chat completions) с
+  `base_url="https://openrouter.ai/api/v1"`.
+- `load_dotenv(override=True)` — чтобы `.env` перебивал системные переменные.
 
 ## Roadmap
 
-Полный план — в [`docs/roadmap.md`](docs/roadmap.md). Идём от ядра (`autogen-core`)
-к AgentChat, затем к «банде» агентов и проекту калькулятора.
+Полный план — в [`docs/roadmap.md`](docs/roadmap.md). Идём от ядра (Agent/Thread)
+к инструментам (`@tool`), затем к «банде» агентов (Workflow) и проекту калькулятора.

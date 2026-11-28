@@ -1,8 +1,10 @@
 r"""Этап 3. Банда агентов (Workflow) в Microsoft Agent Framework.
 
 Несколько агентов с ролями, которых оркеструет Workflow.
-Здесь — последовательная «банда»: developer пишет -> reviewer проверяет.
-Каждый агент — отдельный Agent со своими инструкциями и клиентом.
+Здесь — последовательная «банда» из трёх агентов:
+    developer (пишет код) -> reviewer (ревью) -> tester (тесты).
+
+В конце печатаем вклад КАЖДОГО агента, чтобы видеть всю цепочку.
 
 Запуск (только Windows PowerShell):
     .venv\Scripts\python.exe examples\03_workflow.py
@@ -28,7 +30,7 @@ def make_client() -> OpenAIChatCompletionClient:
 
 
 async def main() -> None:
-    # 1. Два агента с разными ролями.
+    # 1. Три агента с разными ролями.
     developer = Agent(
         name="developer",
         client=make_client(),
@@ -39,19 +41,28 @@ async def main() -> None:
         client=make_client(),
         instructions="Ты ревьюер. Кратко оцени код: что хорошо, что поправить.",
     )
+    tester = Agent(
+        name="tester",
+        client=make_client(),
+        instructions="Ты тестировщик. Кратко предложи, какие тесты нужны и что проверить.",
+    )
 
-    # 2. Workflow: developer -> reviewer (последовательно).
+    # 2. Workflow: developer -> reviewer -> tester (последовательно).
     workflow = SequentialBuilder(
-        name="dev-review",
-        participants=[developer, reviewer],
+        name="dev-review-test",
+        participants=[developer, reviewer, tester],
     ).build()
 
     # 3. Запускаем «банду» на задаче.
-    result = await workflow.run("Напиши функцию приветствия на Python (2 строки).")
+    result = await workflow.run("Напиши функцию сложения двух чисел на Python (2 строки).")
 
-    # get_outputs() — финальные ответы (последний агент, reviewer).
-    for output in result.get_outputs():
-        print(output)
+    # 4. Печатаем вклад каждого агента (идём по событиям workflow).
+    print("\n=== Ход каждого агента ===")
+    for event in result:
+        if event.type == "executor_completed" and event.executor_id and event.executor_id != "input-conversation":
+            data = event.data
+            resp = data[-1] if isinstance(data, list) else data
+            print(f"\n[{event.executor_id}]:", resp)
 
 
 if __name__ == "__main__":

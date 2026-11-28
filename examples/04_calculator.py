@@ -95,7 +95,7 @@ async def main() -> None:
 
     # 1. ТЗ
     tz = str(await writer.run("Напиши ТЗ для калькулятора (add, subtract, multiply, divide)."))
-    print("[technical_writer]:", tz[:200])
+    print("[technical_writer]:", tz)
 
     # 2. developer пишет код
     await developer.run(f"ТЗ:\n{tz}\nСоздай calculator/calculator.py через write_file.")

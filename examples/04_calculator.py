@@ -52,9 +52,12 @@ def run_pytest(path: str) -> str:
 
 @tool
 def git_commit(message: str) -> str:
-    """Закоммитить всё в репозиторий с сообщением."""
+    """Закоммитить всё в репозиторий с сообщением (от имени коммитера)."""
     subprocess.run(["git", "add", "-A"], cwd=ROOT, capture_output=True, text=True)
-    r = subprocess.run(["git", "commit", "-m", message], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "commit", "-m", message, "--author=committer <committer@agent.local>"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
     return (r.stdout + r.stderr)[-500:]
 
 

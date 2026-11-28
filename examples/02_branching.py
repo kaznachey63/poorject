@@ -98,6 +98,17 @@ def build_graph():
 
 def main() -> None:
     app = build_graph()
+
+    # --- ПОКАЗЫВАЕМ ГРАФ ---
+    # Mermaid-код: можно скопировать на https://mermaid.live и увидеть схему.
+    print("=== ГРАФ (Mermaid) ===")
+    print(app.get_graph().draw_mermaid())
+    # PNG-картинка рядом со скриптом (открыть любым просмотрщиком).
+    png_path = os.path.join(os.path.dirname(__file__), "02_branching_graph.png")
+    with open(png_path, "wb") as f:
+        f.write(app.get_graph().draw_mermaid_png())
+    print(f"=== PNG сохранён: {png_path} ===\n")
+
     print("Спрашивай (или 'exit'). Попробуй 'сколько будет 17*23' и 'кто такой Пушкин':\n")
     while True:
         question = input("Ты: ").strip()

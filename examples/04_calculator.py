@@ -83,7 +83,11 @@ async def main() -> None:
     qa = Agent(
         name="qa",
         client=make_client(),
-        instructions="Ты qa. Создай calculator/test_calculator.py через write_file (pytest-тесты на все функции).",
+        instructions=(
+            "Ты qa. Создай calculator/test_calculator.py через write_file (pytest). "
+            "Тесты ТОЛЬКО на четыре функции: add, subtract, multiply, divide "
+            "(и деление на ноль). НЕ добавляй factorial и другие функции — только эти четыре."
+        ),
         tools=[write_file],
     )
     committer = Agent(
@@ -106,17 +110,21 @@ async def main() -> None:
     print("[qa]: тесты записаны")
 
     # 4. ВНУТРЕННИЙ ЦИКЛ: пока pytest падает — developer исправляет
+    ok = False
     for i in range(1, MAX_ITER + 1):
         ok, out = run_pytest("calculator/test_calculator.py")
         print(f"[pytest {i}]:", "PASS ✅" if ok else "FAIL ❌")
         if ok:
             break
         print(f"[цикл {i}] -> developer исправляет по замечаниям pytest")
-        await developer.run(f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator/calculator.py через write_file.")
+        await developer.run(f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator/calculator.py через write_file. Реализуй ВСЕ функции, которые импортируют тесты.")
 
-    # 5. committer (commit + push)
-    await committer.run("Вызови git_commit с сообщением «feat: калькулятор + тесты».")
-    print("[committer]: готово (commit + push)")
+    # 5. committer — ТОЛЬКО если тесты зелёные
+    if ok:
+        await committer.run("Вызови git_commit с сообщением «feat: калькулятор + тесты».")
+        print("[committer]: готово (commit + push) ✅")
+    else:
+        print("❌ Тесты не прошли за MAX_ITER итераций — коммит НЕ делаю.")
 
 
 if __name__ == "__main__":

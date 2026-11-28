@@ -1,0 +1,19 @@
+# Tasks: прогресс по LangGraph
+
+Отмечай галочкой пройденные этапы. Подробности — в `docs/roadmap.md`.
+
+## Этапы
+
+- [x] **Этап 0.** База / окружение (venv, пакеты, OpenRouter).
+- [x] **Этап 1.** Hello-world и состояние (`main.py` — граф из одного узла).
+- [ ] **Этап 2.** Несколько узлов и ветвление (`examples/02_*.py`).
+- [ ] **Этап 3.** Инструменты (tools) и ReAct-агент.
+- [ ] **Этап 4.** Память и состояние (persistence, checkpointer).
+- [ ] **Этап 5.** Банда агентов (multi-agent, supervisor).
+- [ ] **Этап 6.** Проект «Калькулятор» (пилот).
+- [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).
+
+## Заметки
+
+- Модель: `nvidia/nemotron-3-ultra-550b-a55b:free` (в `.env`, `MODEL`).
+- OpenRouter отвечает, импорты `langgraph` / `langchain-openai` проверены.

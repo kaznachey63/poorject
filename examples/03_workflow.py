@@ -39,7 +39,15 @@ async def main() -> None:
     reviewer = Agent(
         name="reviewer",
         client=make_client(),
-        instructions="Ты ревьюер. Кратко оцени код: что хорошо, что поправить.",
+        instructions=(
+            "Ты ревьюер. Тебе дают код, который написал developer. "
+            "Твоя задача — ОЦЕНИТЬ этот код, а не писать свой. "
+            "Категорически НЕ пиши и НЕ переписывай код. "
+            "Ответ строго в формате:\n"
+            "✅ Хорошо: <что нравится>\n"
+            "⚠️ Поправить: <что улучшить>\n"
+            "Если замечаний нет — напиши «Код хороший, замечаний нет»."
+        ),
     )
     tester = Agent(
         name="tester",
@@ -51,6 +59,7 @@ async def main() -> None:
     workflow = SequentialBuilder(
         name="dev-review-test",
         participants=[developer, reviewer, tester],
+        chain_only_agent_responses=True,
     ).build()
 
     # 3. Запускаем «банду» на задаче.

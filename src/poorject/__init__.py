@@ -1,1 +1,0 @@
-"""Пакет flow-проекта poorject (по уставу CrewAI: src/<pkg>/main.py)."""

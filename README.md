@@ -1,30 +1,26 @@
 # poorject
 
-A crewAI project using JSON-first configuration.
+Песочница для изучения фреймворков ИИ-агентов. Каждая ветка — отдельный
+инструмент, со своим примером проекта.
 
-## Running
+## Ветки
+
+| Ветка      | Инструмент / фреймворк        | Статус              |
+| ---------- | ----------------------------- | ------------------- |
+| `crewai`   | CrewAI (JSON-first crew)      | готовый пример      |
+| `autogen`  | AutoGen (Microsoft)           | в планах            |
+| `langgraph`| LangGraph                     | в планах            |
+
+## Как устроено
+
+- `master` — чистая база (только этот README и `.gitignore`).
+- Каждая новая ветка создаётся от `master` и наполняется своим проектом.
+- Один и тот же учебный пример (калькулятор) переиспользуется от ветки к ветке,
+  чтобы сравнивать подходы разных фреймворков на одной задаче.
+
+## Начало работы с веткой
 
 ```bash
-crewai run                 # запускает Flow (src/poorject/main.py)
-crewai flow plot           # визуализация графа
-# или напрямую:
-python src/poorject/main.py
+git checkout crewai        # или autogen / langgraph
+# ...дальше инструкции в README конкретной ветки
 ```
-
-## Project Structure
-
-- `src/poorject/` - Flow по уставу (`main.py`, entrypoint `kickoff()`), обёртка над crew
-- `agents/` - Agent definitions (JSONC)
-- `crew.jsonc` - Crew definition with tasks and configuration
-- `tools/` - Custom tools (Python)
-- `knowledge/` - Knowledge files for agents
-- `calculator/` - Pilot output (code + tests), генерится в корне
-- `docs/` - Docs (project map, tasks, tools)
-
-> **Note:** `custom:<name>` tool references execute `tools/<name>.py` as local
-> Python code when the crew loads. Only run crew projects from sources you
-> trust.
-
-## 🗺️ Project Map
-
-Полная карта проекта — в [`docs/projectmap.md`](docs/projectmap.md).

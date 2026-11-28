@@ -1,27 +1,34 @@
-"""Simple calculator module with basic arithmetic operations."""
+"""Simple calculator module with basic arithmetic operations.
 
-from typing import Union
+Supports integers and decimal numbers (floats).
+Raises ZeroDivisionError when dividing by zero.
+"""
 
-Number = Union[int, float]
 
-
-def add(a: Number, b: Number) -> Number:
+def add(a: float, b: float) -> float:
     """Return the sum of a and b."""
     return a + b
 
 
-def subtract(a: Number, b: Number) -> Number:
+def subtract(a: float, b: float) -> float:
     """Return the difference of a and b (a - b)."""
     return a - b
 
 
-def multiply(a: Number, b: Number) -> Number:
+def multiply(a: float, b: float) -> float:
     """Return the product of a and b."""
     return a * b
 
 
-def divide(a: Number, b: Number) -> Number:
-    """Return the quotient of a and b (a / b).
+def divide(a: float, b: float) -> float:
+    """Return the quotient of a divided by b.
+
+    Args:
+        a: Dividend (numerator).
+        b: Divisor (denominator).
+
+    Returns:
+        The result of a / b as a float.
 
     Raises:
         ZeroDivisionError: If b is zero.
@@ -32,13 +39,14 @@ def divide(a: Number, b: Number) -> Number:
 
 
 if __name__ == "__main__":
-    # Simple demo / sanity checks
-    print("add(2, 3)       =", add(2, 3))
-    print("subtract(5, 2)  =", subtract(5, 2))
-    print("multiply(3, 4)  =", multiply(3, 4))
-    print("divide(10, 2)   =", divide(10, 2))
-    print("divide(7, 2)    =", divide(7, 2))
+    # Quick manual test
+    print("Calculator module loaded.")
+    print(f"add(2, 3) = {add(2, 3)}")
+    print(f"subtract(10, 4) = {subtract(10, 4)}")
+    print(f"multiply(3, 5) = {multiply(3, 5)}")
+    print(f"divide(10, 2) = {divide(10, 2)}")
+    print(f"divide(7, 2) = {divide(7, 2)}")
     try:
-        divide(1, 0)
+        divide(5, 0)
     except ZeroDivisionError as e:
-        print("divide(1, 0)    -> ZeroDivisionError:", e)
+        print(f"divide(5, 0) raised ZeroDivisionError: {e}")

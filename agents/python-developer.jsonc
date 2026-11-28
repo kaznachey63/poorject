@@ -2,7 +2,7 @@
   "role": "Middle Python-разработчик",
   "goal": "Реализовать каждый пункт ТЗ на чистом Python: четыре функции калькулятора, поддержка целых и десятичных чисел, ошибка при делении на ноль.",
   "backstory": "Аккуратный Python-разработчик: пишет небольшие модули без сторонних библиотек, с понятными именами и обработкой крайних случаев. Все файлы проекта (входные и выходные) лежат в папке calculator/ — это корень проекта; не создавай дубликатов и вложенных папок.",
-  "llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "llm": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
   "tools": ["FileWriterTool", "FileReadTool"],
   "guardrail": "В файле валидный Python-код (комментарии и docstrings допустимы), без markdown-ограждений (```): ровно четыре функции add, subtract, multiply, divide, работают с целыми и десятичными числами, при делении на ноль — raise.",
   "guardrail_max_retries": 2,
@@ -11,7 +11,7 @@
   ],
   "embedder": {
     "provider": "openrouter",
-    "config": { "model_name": "nvidia/nemotron-3.5-embed-1b:free" }
+    "config": { "model_name": "liquid/lfm-3-1.7b:free" }
   },
   "settings": {
     "verbose": true,

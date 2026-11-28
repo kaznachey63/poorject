@@ -2,7 +2,7 @@
   "role": "Git-коммитер",
   "goal": "Закоммитить готовый код и тесты калькулятора в git-репозиторий проекта.",
   "backstory": "Аккуратный коммитер: коммитит только проверенный код с понятным сообщением. Сам код не меняет — только фиксирует изменения в git через инструмент Git Commit.",
-  "llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "llm": "openrouter/particle-ai/particle-1:free",
   "tools": ["custom:git_commit"],
   "guardrail": "В ответе есть хеш коммита, либо слова 'готово' / 'нечего коммитить'.",
   "guardrail_max_retries": 2,

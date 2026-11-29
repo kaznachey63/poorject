@@ -121,7 +121,7 @@ def run_pytest() -> str:
 
 @tool
 def git_commit(message: str) -> str:
-    """Реально закоммитить изменения в git (без push)."""
+    """Реально закоммитить изменения в git и запушить (без лишних вопросов)."""
     try:
         subprocess.run(["git", "add", "-A"], cwd=PROJECT_ROOT, capture_output=True, text=True)
         r = subprocess.run(
@@ -130,7 +130,10 @@ def git_commit(message: str) -> str:
             cwd=PROJECT_ROOT, capture_output=True, text=True,
         )
         log = subprocess.run(["git", "log", "--oneline", "-1"], cwd=PROJECT_ROOT, capture_output=True, text=True)
-        return f"commit: {log.stdout.strip() or (r.stdout + r.stderr).strip() or 'нечего коммитить'}"
+        push = subprocess.run(["git", "push"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        commit_line = log.stdout.strip() or (r.stdout + r.stderr).strip() or "нечего коммитить"
+        push_note = "pushed" if push.returncode == 0 else f"push: {(push.stdout + push.stderr).strip()[:120]}"
+        return f"commit: {commit_line} | {push_note}"
     except Exception as e:
         return f"Ошибка git_commit: {e}"
 
@@ -149,6 +152,14 @@ def run_pytest_code() -> tuple[bool, str]:
 
 TOOLS = [write_file, read_file, list_files, run_pytest, git_commit]
 TOOL_MAP = {t.name: t for t in TOOLS}
+
+# Строгие роли: у каждого агента ТОЛЬКО его инструменты (как в crewai/maf).
+ROLE_TOOLS = {
+    "techwriter": [write_file, read_file, list_files],
+    "developer": [write_file, read_file, list_files],          # без run_pytest
+    "tester": [write_file, read_file, list_files, run_pytest],  # без git_commit
+    "committer": [git_commit, read_file, list_files],           # без write_file
+}
 
 
 def exec_tool(tool_call: dict) -> str:
@@ -208,7 +219,7 @@ def route(state: State) -> str:
 # --- РАБОЧИЙ АГЕНТ С ИНСТРУМЕНТАМИ ---------------------------------------
 def make_worker(role: str):
     def worker(state: State) -> State:
-        llm = make_llm().bind_tools(TOOLS)
+        llm = make_llm().bind_tools(ROLE_TOOLS[role])
         skill = load_skill(role)
         system = (
             f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"

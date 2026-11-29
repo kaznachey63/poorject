@@ -27,6 +27,7 @@ from importlib import import_module
 
 _pilot = import_module("06_pilot")
 TOOLS = _pilot.TOOLS
+ROLE_TOOLS = _pilot.ROLE_TOOLS
 exec_tool = _pilot.exec_tool
 load_skill = _pilot.load_skill
 run_pytest_code = _pilot.run_pytest_code
@@ -52,7 +53,7 @@ class State(TypedDict):
 # --- АГЕНТ С ИНСТРУМЕНТАМИ (мини-ReAct) ----------------------------------
 def make_worker(role: str):
     def worker(state: State) -> State:
-        llm = make_llm().bind_tools(TOOLS)
+        llm = make_llm().bind_tools(ROLE_TOOLS[role])
         skill = load_skill(role)
         system = (
             f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"

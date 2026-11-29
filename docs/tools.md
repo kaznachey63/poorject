@@ -4,9 +4,9 @@
 полезные функции фреймворка. Чтобы держать в голове, чем LangGraph хорош.
 
 ## Ядро / граф
-- `StateGraph` — типизированный граф состояния (`TypedDict` + reducers).
+- `StateGraph` — типизированный граф состояния (`TypedDict` + функции объединения).
 - `add_conditional_edges` — ветвление по состоянию (маршрутизация).
-- `Annotated[..., add]` / `add_messages` — reducers: накопление, а не перезапись.
+- `Annotated[..., add]` / `add_messages` — функции объединения: накопление, а не перезапись.
 - `.compile()` → приложение; `.invoke()` / `.stream()` — запуск и стриминг.
 - **Визуализация графа:** `app.get_graph().draw_mermaid()` — Mermaid-схема
   (вставить на https://mermaid.live); `draw_mermaid_png()` — PNG-картинка.

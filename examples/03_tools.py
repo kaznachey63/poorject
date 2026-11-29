@@ -69,7 +69,7 @@ TOOLS = [add, subtract, multiply, divide, get_current_time]
 
 
 # --- СОСТОЯНИЕ -----------------------------------------------------------
-# messages с reducer add_messages — история КОПИТСЯ (вот он, reducer из 2b!).
+# messages с функцией объединения add_messages — история КОПИТСЯ (как в 2b!).
 class State(TypedDict):
     messages: Annotated[list, add_messages]
 

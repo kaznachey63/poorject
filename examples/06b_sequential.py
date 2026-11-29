@@ -107,7 +107,7 @@ def ensure_green(state: State) -> State:
             {
                 "task": state["task"],
                 "messages": state["messages"]
-                + [AIMessage(content=f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator.py через write_file.")],
+                + [AIMessage(content=f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator.py через write_code.")],
             }
         )
         ok, out = run_pytest_code()

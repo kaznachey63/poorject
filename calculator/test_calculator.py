@@ -1,98 +1,83 @@
 # calculator/test_calculator.py
-"""Tests for the simple calculator module."""
+"""Tests for the calculator module's add and sub functions.
 
-import math
+Covers typical usage with ints, floats, Decimals, mixed types, edge cases
+(like large numbers, zero, negatives) and error handling for unsupported
+operands or unsupported operations.
+"""
+
 import pytest
+from decimal import Decimal
 
-from calculator.calculator import add, sub
+from calculator import add, sub
 
-# Helper for type error messages
-def _type_error_match(param_name):
-    return f"{param_name} must be int or float"
 
-# Normal cases
 @pytest.mark.parametrize(
     "a, b, expected",
     [
-        (1, 2, 3),
-        (-5, -3, -8),
-        (0, 0, 0),
-        (10, -4, 6),
-        (3.5, 2.1, 5.6),
-        (-2.2, 5.0, 2.8),
-        (0.0, 5, 5.0),
-        (True, 2, 3),  # bool treated as int
+        (1, 2, 3),                     # int + int
+        (0, 0, 0),                     # zeros
+        (-5, 3, -2),                    # negative int
+        (1_000_000_000_000, 2, 1_000_000_000_002),  # large int
+        (1.5, 2.5, 4.0),               # float + float
+        (-1.2, 0.2, -1.0),             # negative float
+        (Decimal('1.1'), Decimal('2.2'), Decimal('3.3')),
+        (Decimal('5'), 2, Decimal('7')),
+        (2, Decimal('3.5'), Decimal('5.5')),
     ],
 )
-def test_add_normal(a, b, expected):
+def test_add_typical(a, b, expected):
     assert add(a, b) == expected
 
+
 @pytest.mark.parametrize(
     "a, b, expected",
     [
-        (5, 3, 2),
-        (-5, -3, -2),
-        (0, 0, 0),
-        (10, -4, 14),
-        (3.5, 2.1, 1.4),
-        (-2.2, 5.0, -7.2),
-        (0.0, 5, -5.0),
-        (True, 2, -1),
+        (5, 3, 2),                     # int - int
+        (0, 0, 0),                     # zeros
+        (-5, -3, -2),                  # negatives
+        (1_000_000_000_000, 2, 999_999_999_998),
+        (5.5, 2.2, 3.3),               # float - float
+        (-1.5, 0.5, -2.0),             # negative float result
+        (Decimal('5.5'), Decimal('2.2'), Decimal('3.3')),
+        (Decimal('10'), 4, Decimal('6')),
+        (7, Decimal('2.5'), Decimal('4.5')),
     ],
 )
-def test_sub_normal(a, b, expected):
+def test_sub_typical(a, b, expected):
     assert sub(a, b) == expected
 
-# Edge cases: large ints, extreme floats
-def test_large_ints():
-    a = 10 ** 100
-    b = 10 ** 101
-    assert add(a, b) == a + b
-    assert sub(b, a) == b - a
 
-def test_extreme_floats():
-    a = 1e-308
-    b = 1e308
-    assert add(a, b) == a + b
-    assert sub(b, a) == b - a
-
-def test_special_floats():
-    inf = float("inf")
-    ninf = float("-inf")
-    nan = float("nan")
-
-    assert math.isinf(add(inf, 1))
-    assert math.isinf(add(-inf, -1))
-    assert math.isnan(add(nan, 1))
-
-    assert math.isinf(sub(inf, 1))
-    assert math.isinf(sub(-inf, -1))
-    assert math.isnan(sub(nan, 1))
-
-# Type errors
+# Error cases: unsupported operand types should raise TypeError
 @pytest.mark.parametrize(
-    "func, a, b, bad_param",
+    "func, a, b",
     [
-        (add, None, 1, "a"),
-        (add, 1, "x", "b"),
-        (add, [], {}, "a"),
-        (sub, {}, 2, "a"),
-        (sub, 2, [], "b"),
-        (sub, "s", "t", "a"),
+        (add, "1", 2),
+        (add, 1, "2"),
+        (add, None, 0),
+        (sub, "a", "b"),
+        (sub, [], 1),
     ],
 )
-def test_type_errors(func, a, b, bad_param):
-    with pytest.raises(TypeError) as exc:
+def test_type_error_unsupported_operands(func, a, b):
+    with pytest.raises(TypeError):
         func(a, b)
-    # message should start with expected prefix
-    assert str(exc.value).startswith(_type_error_match(bad_param))
 
-# Ensure no side effects – numbers are immutable, just a basic sanity check
-def test_no_mutation():
-    a = 5
-    b = 10
-    a_copy = a
-    b_copy = b
-    _ = add(a, b)
-    _ = sub(a, b)
-    assert a == a_copy and b == b_copy
+
+# Edge case: object that passes the Number check but does not support the operator
+class BadNumber:
+    # Inherit from numbers.Number to pass the isinstance check
+    pass
+
+# Monkey‑patch isinstance check by making BadNumber subclass of Number via registration
+import numbers
+numbers.Number.register(BadNumber)
+
+def test_add_unsupported_operation():
+    # BadNumber instance passes validation but addition will fail inside add()
+    with pytest.raises(TypeError):
+        add(BadNumber(), BadNumber())
+
+def test_sub_unsupported_operation():
+    with pytest.raises(TypeError):
+        sub(BadNumber(), BadNumber())

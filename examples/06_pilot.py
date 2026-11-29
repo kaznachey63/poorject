@@ -1,12 +1,13 @@
 r"""Этап 6. Пилот «Калькулятор»: банда + РЕАЛЬНЫЕ инструменты (реальный проект).
 
 Та же банда с супервизором (этап 5), но у агентов теперь есть РУКИ, и они
-работают с РЕАЛЬНЫМ проектом (не песочница):
-- `write_file(path, content)` — записать файл в проект (например calculator/calculator.py);
-- `read_file(path)` — прочитать файл из проекта;
-- `list_files()` — показать файлы проекта;
-- `run_pytest()` — запустить pytest по проекту;
-- `git_commit(message)` — реально закоммитить изменения в git.
+работают с РЕАЛЬНЫМ проектом (не песочница). ЖЕЛЕЗНОЕ разделение ролей:
+- `write_code(content)` — developer пишет calculator.py;
+- `write_tests(content)` — tester пишет test_calculator.py;
+- `write_spec(content)` — techwriter пишет SPEC.md;
+- `read_file(path)` / `list_files()` — чтение и список файлов;
+- `run_pytest()` — tester запускает pytest;
+- `git_commit(message)` — committer коммитит + пушит.
 
     START -> supervisor ─┬─> techwriter ─┐
                          ├─> developer ─┼─> (обратно к supervisor)
@@ -62,21 +63,36 @@ def _rel(full: str) -> str:
 
 
 # --- ИНСТРУМЕНТЫ ---------------------------------------------------------
-@tool
-def write_file(path: str, content: str) -> str:
-    """Записать файл в проект (path относительно корня, напр. 'calculator/calculator.py')."""
-    full = _safe_path(path)
-    if full is None:
-        return "Ошибка: путь вне проекта"
+def _write_in_workdir(filename: str, content: str) -> str:
+    """Записать файл с фиксированным именем в calculator/."""
+    full = os.path.join(WORKDIR, filename)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
-    return f"Записано: {_rel(full)} ({len(content)} символов)"
+    return f"Записано: calculator/{filename} ({len(content)} символов)"
+
+
+@tool
+def write_code(content: str) -> str:
+    """Записать РЕАЛИЗАЦИЮ в calculator/calculator.py (только код)."""
+    return _write_in_workdir("calculator.py", content)
+
+
+@tool
+def write_tests(content: str) -> str:
+    """Записать ТЕСТЫ в calculator/test_calculator.py (только тесты)."""
+    return _write_in_workdir("test_calculator.py", content)
+
+
+@tool
+def write_spec(content: str) -> str:
+    """Записать ТЗ в calculator/SPEC.md."""
+    return _write_in_workdir("SPEC.md", content)
 
 
 @tool
 def read_file(path: str) -> str:
-    """Прочитать файл из проекта."""
+    """Прочитать файл из calculator/ (например 'calculator.py')."""
     full = _safe_path(path)
     if full is None:
         return "Ошибка: путь вне проекта"
@@ -150,15 +166,16 @@ def run_pytest_code() -> tuple[bool, str]:
         return False, f"Ошибка запуска pytest: {e}"
 
 
-TOOLS = [write_file, read_file, list_files, run_pytest, git_commit]
+TOOLS = [write_code, write_tests, write_spec, read_file, list_files, run_pytest, git_commit]
 TOOL_MAP = {t.name: t for t in TOOLS}
 
-# Строгие роли: у каждого агента ТОЛЬКО его инструменты (как в crewai/maf).
+# ЖЕЛЕЗНОЕ разделение: у каждого агента ТОЛЬКО его инструменты (как в crewai/maf).
+# developer физически не может писать тесты (нет write_tests) или гонять pytest.
 ROLE_TOOLS = {
-    "techwriter": [write_file, read_file, list_files],
-    "developer": [write_file, read_file, list_files],          # без run_pytest
-    "tester": [write_file, read_file, list_files, run_pytest],  # без git_commit
-    "committer": [git_commit, read_file, list_files],           # без write_file
+    "techwriter": [write_spec, read_file, list_files],
+    "developer": [write_code, read_file, list_files],            # только calculator.py
+    "tester": [write_tests, read_file, list_files, run_pytest],  # только тесты + pytest
+    "committer": [git_commit, read_file, list_files],            # только коммит
 }
 
 
@@ -194,9 +211,9 @@ def supervisor(state: State) -> State:
     llm = make_llm()
     system = (
         "Ты СУПЕРВАЙЗЕР банды. Решай, кто следующий.\n"
-        "- techwriter — пишет ТЗ/спецификацию (write_file SPEC.md);\n"
-        "- developer — пишет код в файл (write_file);\n"
-        "- tester — пишет тесты и ЗАПУСКАЕТ pytest (run_pytest), чинит по результату;\n"
+        "- techwriter — пишет ТЗ/спецификацию (write_spec SPEC.md);\n"
+        "- developer — пишет код (write_code calculator.py);\n"
+        "- tester — пишет тесты (write_tests) и ЗАПУСКАЕТ pytest (run_pytest), чинит по результату;\n"
         "- committer — коммитит (git_commit), когда тесты зелёные.\n"
         "Порядок: techwriter -> developer -> tester -> committer. "
         "Если тесты зелёные и всё готово — ответь FINISH.\n"

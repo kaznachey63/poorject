@@ -1,73 +1,65 @@
 # calculator/calculator.py
-"""Simple calculator module.
+"""Basic calculator module implementing add and sub functions.
 
-Provides two functions:
-- `add(a, b)`: returns the sum of ``a`` and ``b``.
-- `sub(a, b)`: returns the difference ``a - b``.
-
-Both functions accept ``int`` and ``float`` (including ``bool`` which is a subclass of ``int``).
-If any argument is not a number, a ``TypeError`` with a clear message is raised.
+The functions accept numeric types (int, float, Decimal) and any object that
+supports the corresponding operator. If the operation is not supported a
+TypeError is raised.
 """
 
 from __future__ import annotations
 
-from typing import Union
+from decimal import Decimal
+from numbers import Number
+from typing import Any
 
-Number = Union[int, float]
 
+def _validate_operands(a: Any, b: Any) -> None:
+    """Validate that *a* and *b* are numeric types.
 
-def _validate_number(value, name: str) -> Number:
-    """Validate that *value* is an ``int`` or ``float``.
-
-    ``bool`` passes because it is a subclass of ``int``.
-    Raises ``TypeError`` with a descriptive message if validation fails.
+    Accepts ``int``, ``float`` and ``Decimal`` (or subclasses). Raises
+    ``TypeError`` for anything else.
     """
-    if isinstance(value, (int, float)):
-        return value
-    raise TypeError(f"{name} must be int or float, got {type(value).__name__}")
+    if not isinstance(a, (Number, Decimal)):
+        raise TypeError(f"Unsupported operand type for add/sub: {type(a)!r}")
+    if not isinstance(b, (Number, Decimal)):
+        raise TypeError(f"Unsupported operand type for add/sub: {type(b)!r}")
 
 
-def add(a, b) -> Number:
-    """Return the sum of *a* and *b*.
+def add(a: Any, b: Any) -> Any:
+    """Return ``a + b``.
 
     Parameters
     ----------
-    a, b : int or float
-        Operands to be added.
-
-    Returns
-    -------
-    int or float
-        The arithmetic sum.
+    a, b: numeric types (int, float, Decimal) or any object that implements
+        ``__add__`` with a compatible type.
 
     Raises
     ------
     TypeError
-        If either argument is not a number.
+        If either operand is of an unsupported type or the operation fails.
     """
-    a_val = _validate_number(a, "a")
-    b_val = _validate_number(b, "b")
-    return a_val + b_val
+    _validate_operands(a, b)
+    try:
+        return a + b
+    except Exception as exc:
+        raise TypeError("Addition not supported for given operand types") from exc
 
 
-def sub(a, b) -> Number:
-    """Return the difference ``a - b``.
+def sub(a: Any, b: Any) -> Any:
+    """Return ``a - b``.
 
     Parameters
     ----------
-    a, b : int or float
-        Operands.
-
-    Returns
-    -------
-    int or float
-        The arithmetic difference.
+    a, b: numeric types (int, float, Decimal) or any object that implements
+        ``__sub__`` with a compatible type.
 
     Raises
     ------
     TypeError
-        If either argument is not a number.
+        If either operand is of an unsupported type or the operation fails.
     """
-    a_val = _validate_number(a, "a")
-    b_val = _validate_number(b, "b")
-    return a_val - b_val
+    _validate_operands(a, b)
+    try:
+        return a - b
+    except Exception as exc:
+        raise TypeError("Subtraction not supported for given operand types") from exc

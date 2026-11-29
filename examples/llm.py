@@ -18,11 +18,18 @@ r"""Единая точка настройки LLM (провайдер / клю�
 """
 
 import os
+import sys
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
 load_dotenv(override=True)
+
+# Русская консоль Windows (cp1251) не умеет печатать некоторые символы из ответов
+# модели (например, узкий неразрывный пробел \u202f). Заменяем непечатаемые
+# символы на '?', чтобы вывод не падал с UnicodeEncodeError.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(errors="replace")
 
 
 # Реестр провайдеров: имя -> (base_url, имя переменной с ключом, переменная модели).

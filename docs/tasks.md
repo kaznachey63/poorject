@@ -9,7 +9,7 @@
 - [x] **Этап 2.** Несколько узлов и ветвление (`examples/02_branching.py`).
 - [x] **Этап 2b.** Накопление состояния — функция объединения (`examples/02b_accumulation.py`, «доска vs блокнот»).
 - [x] **Этап 3.** Инструменты (tools) и ReAct-агент (`examples/03_tools.py`).
-- [ ] **Этап 4.** Память и состояние (persistence, checkpointer).
+- [x] **Этап 4.** Память и состояние (`examples/04_memory.py`, checkpointer + thread_id).
 - [ ] **Этап 5.** Банда агентов (multi-agent, supervisor).
 - [ ] **Этап 6.** Проект «Калькулятор» (пилот).
 - [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).

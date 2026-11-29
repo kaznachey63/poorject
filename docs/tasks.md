@@ -10,7 +10,7 @@
 - [x] **Этап 2b.** Накопление состояния — функция объединения (`examples/02b_accumulation.py`, «доска vs блокнот»).
 - [x] **Этап 3.** Инструменты (tools) и ReAct-агент (`examples/03_tools.py`).
 - [x] **Этап 4.** Память и состояние (`examples/04_memory.py`, checkpointer + thread_id).
-- [ ] **Этап 5.** Банда агентов (multi-agent, supervisor).
+- [x] **Этап 5.** Банда агентов (supervisor + роли, `examples/05_band.py`, `skills/*.md`).
 - [ ] **Этап 6.** Проект «Калькулятор» (пилот).
 - [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).
 

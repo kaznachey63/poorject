@@ -54,11 +54,9 @@
 То, ради чего всё затевалось — несколько агентов, работающих вместе:
 - **Supervisor** — агент-начальник раздаёт задачи остальным.
 - **Handoff / переключение** — один агент передаёт ход другому через состояние.
-- Роли: `developer`, `reviewer`, `tester` (как в crewai/maf).
-- **Skill здесь всплывает органично:** роль агента = инструкция `*.md` в `SystemMessage`
-  (skill), а tools — «руки» рядом. Отдельного этапа под skill нет — он тут.
+- Роли: `techwriter`, `developer`, `tester`, `committer` (как в crewai/maf, пилот).
 - **Контекст:** выход агента кладётся в state, следующий его видит.
-- Пример: `examples/05_band.py` + `skills/{developer,reviewer,tester}.md`.
+- Пример: `examples/05_band.py` + `skills/{techwriter,developer,tester,committer}.md`.
 - **Результат:** собираешь «банду» из нескольких агентов на одном графе.
 
 ## Этап 6. Проект «Калькулятор» (пилот) ✅ (сделано, supervisor + tools)

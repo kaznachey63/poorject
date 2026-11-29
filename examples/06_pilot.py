@@ -8,9 +8,10 @@ r"""Этап 6. Пилот «Калькулятор»: банда + РЕАЛЬН
 Петля замыкается: developer пишет код -> tester пишет тесты и РЕАЛЬНО их
 запускает -> видит провал -> исправляет. Supervisor решает, кто следующий.
 
-    START -> supervisor ─┬─> developer ─┐
-                         ├─> reviewer  ─┼─> (обратно к supervisor)
-                         ├─> tester    ─┘
+    START -> supervisor ─┬─> techwriter ─┐
+                         ├─> developer ─┼─> (обратно к supervisor)
+                         ├─> tester    ─┤
+                         ├─> committer ─┘
                          └─> FINISH -> END
 
 Запуск (только Windows PowerShell):
@@ -138,7 +139,7 @@ class State(TypedDict):
     steps: int
 
 
-WORKERS = ["developer", "reviewer", "tester"]
+WORKERS = ["techwriter", "developer", "tester", "committer"]
 MAX_STEPS = 8
 
 
@@ -151,12 +152,13 @@ def supervisor(state: State) -> State:
     llm = make_llm()
     system = (
         "Ты СУПЕРВАЙЗЕР банды. Решай, кто следующий.\n"
+        "- techwriter — пишет ТЗ/спецификацию (write_file SPEC.md);\n"
         "- developer — пишет код в файл (write_file);\n"
         "- tester — пишет тесты и ЗАПУСКАЕТ pytest (run_pytest), чинит по результату;\n"
-        "- reviewer — читает код и даёт замечания.\n"
-        "Порядок: developer -> tester -> reviewer. "
+        "- committer — читает файлы и предлагает сообщение коммита.\n"
+        "Порядок: techwriter -> developer -> tester -> committer. "
         "Если тесты зелёные и всё готово — ответь FINISH.\n"
-        "Ответь РОВНО одним словом: developer, tester, reviewer или FINISH."
+        "Ответь РОВНО одним словом: techwriter, developer, tester, committer или FINISH."
     )
     history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
     user = f"Задача: {state['task']}\n\nЧто уже сделано:\n{history}\n\nКто следующий?"
@@ -235,7 +237,13 @@ def build_graph():
     graph.add_conditional_edges(
         "supervisor",
         route,
-        {"developer": "developer", "reviewer": "reviewer", "tester": "tester", "FINISH": END},
+        {
+            "techwriter": "techwriter",
+            "developer": "developer",
+            "tester": "tester",
+            "committer": "committer",
+            "FINISH": END,
+        },
     )
     for role in WORKERS:
         graph.add_edge(role, "supervisor")

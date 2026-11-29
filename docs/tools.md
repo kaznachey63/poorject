@@ -22,7 +22,7 @@
 - **Skill (навык)** — инструкция (`*.md`), которой модель СЛЕДУЕТ. В LangGraph
   отдельной сущности нет: skill = текст `.md` в `SystemMessage` (+ при необходимости tool).
 - В roadmap отдельного этапа под skill нет — он всплывёт **органично в банде
-  (этап 5)**: роль агента (`developer`/`reviewer`/`tester`) = инструкция `.md` = skill.
+  (этап 5)**: роль агента (`techwriter`/`developer`/`tester`/`committer`) = инструкция `.md` = skill.
 
 ## Конфиг / провайдер
 - `examples/llm.py` — единая точка настройки LLM: `make_llm()`.

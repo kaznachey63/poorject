@@ -1,11 +1,12 @@
 r"""Этап 5. Банда агентов (multi-agent): supervisor + роли.
 
-Три агента с разными ролями работают над одной задачей, а SUPERVISOR решает,
+Четыре агента с разными ролями работают над одной задачей, а SUPERVISOR решает,
 кто следующий и когда закончить:
 
-    START -> supervisor ─┬─> developer ─┐
-                         ├─> reviewer  ─┼─> (обратно к supervisor)
-                         ├─> tester    ─┘
+    START -> supervisor ─┬─> techwriter ─┐
+                         ├─> developer ─┼─> (обратно к supervisor)
+                         ├─> tester    ─┤
+                         ├─> committer ─┘
                          └─> FINISH -> END
 
 Что здесь сходится вместе:
@@ -49,7 +50,7 @@ class State(TypedDict):
     steps: int                      # счётчик ходов (защита от зацикливания)
 
 
-WORKERS = ["developer", "reviewer", "tester"]
+WORKERS = ["techwriter", "developer", "tester", "committer"]
 MAX_STEPS = 6
 
 
@@ -64,12 +65,13 @@ def supervisor(state: State) -> State:
     system = (
         "Ты СУПЕРВАЙЗЕР банды агентов. Решай, кто следующий.\n"
         "Агенты:\n"
+        "- techwriter — пишет ТЗ/спецификацию;\n"
         "- developer — пишет код;\n"
-        "- reviewer — проверяет код;\n"
-        "- tester — пишет тесты.\n"
-        "Порядок: сначала developer, затем reviewer, затем tester. "
+        "- tester — пишет тесты;\n"
+        "- committer — подводит итог и предлагает сообщение коммита.\n"
+        "Порядок: techwriter, затем developer, затем tester, затем committer. "
         "Если всё уже сделано — ответь FINISH.\n"
-        "Ответь РОВНО одним словом: developer, reviewer, tester или FINISH."
+        "Ответь РОВНО одним словом: techwriter, developer, tester, committer или FINISH."
     )
     history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
     user = f"Задача: {state['task']}\n\nЧто уже сделано:\n{history}\n\nКто следующий?"
@@ -117,7 +119,13 @@ def build_graph():
     graph.add_conditional_edges(
         "supervisor",
         route,
-        {"developer": "developer", "reviewer": "reviewer", "tester": "tester", "FINISH": END},
+        {
+            "techwriter": "techwriter",
+            "developer": "developer",
+            "tester": "tester",
+            "committer": "committer",
+            "FINISH": END,
+        },
     )
     for role in WORKERS:
         graph.add_edge(role, "supervisor")  # после агента — снова к supervisor

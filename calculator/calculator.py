@@ -1,49 +1,73 @@
-"""Calculator module with add and sub functions.
+# calculator/calculator.py
+"""Simple calculator module.
 
-Implemented according to SPEC.md and tests:
-- Return ``int`` only when both operands are ``int`` and the mathematical result is an integer.
-- For any operand that is ``float`` (including cases where the result is mathematically an integer), return a ``float``.
-- Propagate ``NaN`` and infinities unchanged.
-- No exceptions for extreme values.
+Provides two functions:
+- `add(a, b)`: returns the sum of ``a`` and ``b``.
+- `sub(a, b)`: returns the difference ``a - b``.
+
+Both functions accept ``int`` and ``float`` (including ``bool`` which is a subclass of ``int``).
+If any argument is not a number, a ``TypeError`` with a clear message is raised.
 """
 
-import math
+from __future__ import annotations
+
 from typing import Union
 
 Number = Union[int, float]
 
 
-def _coerce_result(value: Number, both_int: bool) -> Number:
-    """Return *value* as ``int`` only if *both_int* is ``True`` and the result
-    is an integer. ``NaN`` and infinities stay as ``float``. Other floats stay as
-    ``float``.
+def _validate_number(value, name: str) -> Number:
+    """Validate that *value* is an ``int`` or ``float``.
+
+    ``bool`` passes because it is a subclass of ``int``.
+    Raises ``TypeError`` with a descriptive message if validation fails.
     """
-    if both_int:
-        # When both inputs were int, Python already returns int for exact
-        # integer results. However, for extreme cases (e.g., overflow to inf)
-        # the result may be a float. Preserve that behaviour.
-        if isinstance(value, float):
-            # If value is finite and represents an integer, keep as float per
-            # test expectations (mixed int/float not possible here).
-            return value
+    if isinstance(value, (int, float)):
         return value
-    # mixed or both floats – keep as float, even if mathematically integer
-    return value
+    raise TypeError(f"{name} must be int or float, got {type(value).__name__}")
 
 
-def add(a: Number, b: Number) -> Number:
-    """Add two numbers.
+def add(a, b) -> Number:
+    """Return the sum of *a* and *b*.
 
-    Returns ``int`` only when *both* operands are ``int`` and the result is an
-    integer. In all other cases the result is a ``float`` (including ``inf`` and
-    ``nan`` which are naturally ``float``)."""
-    result = a + b
-    return _coerce_result(result, isinstance(a, int) and isinstance(b, int))
+    Parameters
+    ----------
+    a, b : int or float
+        Operands to be added.
+
+    Returns
+    -------
+    int or float
+        The arithmetic sum.
+
+    Raises
+    ------
+    TypeError
+        If either argument is not a number.
+    """
+    a_val = _validate_number(a, "a")
+    b_val = _validate_number(b, "b")
+    return a_val + b_val
 
 
-def sub(a: Number, b: Number) -> Number:
-    """Subtract *b* from *a*.
+def sub(a, b) -> Number:
+    """Return the difference ``a - b``.
 
-    Same return‑type rules as :func:`add`."""
-    result = a - b
-    return _coerce_result(result, isinstance(a, int) and isinstance(b, int))
+    Parameters
+    ----------
+    a, b : int or float
+        Operands.
+
+    Returns
+    -------
+    int or float
+        The arithmetic difference.
+
+    Raises
+    ------
+    TypeError
+        If either argument is not a number.
+    """
+    a_val = _validate_number(a, "a")
+    b_val = _validate_number(b, "b")
+    return a_val - b_val

@@ -11,7 +11,7 @@
 - [x] **Этап 3.** Инструменты (tools) и ReAct-агент (`examples/03_tools.py`).
 - [x] **Этап 4.** Память и состояние (`examples/04_memory.py`, checkpointer + thread_id).
 - [x] **Этап 5.** Банда агентов (supervisor + роли, `examples/05_band.py`, `skills/*.md`).
-- [ ] **Этап 6.** Проект «Калькулятор» (пилот).
+- [x] **Этап 6.** Проект «Калькулятор» — пилот (supervisor + tools: write_file/read_file/list_files/run_pytest, `examples/06_pilot.py`).
 - [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).
 
 ## Заметки

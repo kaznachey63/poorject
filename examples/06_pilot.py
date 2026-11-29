@@ -1,0 +1,278 @@
+r"""Этап 6. Пилот «Калькулятор»: банда + РЕАЛЬНЫЕ инструменты.
+
+Та же банда с супервизором (этап 5), но у агентов теперь есть РУКИ:
+- `write_file(path, content)` — записать файл в песочницу `sandbox/`;
+- `read_file(path)` — прочитать файл из песочницы;
+- `run_pytest()` — запустить pytest в песочнице и увидеть результат.
+
+Петля замыкается: developer пишет код -> tester пишет тесты и РЕАЛЬНО их
+запускает -> видит провал -> исправляет. Supervisor решает, кто следующий.
+
+    START -> supervisor ─┬─> developer ─┐
+                         ├─> reviewer  ─┼─> (обратно к supervisor)
+                         ├─> tester    ─┘
+                         └─> FINISH -> END
+
+Запуск (только Windows PowerShell):
+    .venv\Scripts\python.exe examples\06_pilot.py
+"""
+
+import os
+import subprocess
+import sys
+from typing import Annotated
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from typing_extensions import TypedDict
+
+from llm import make_llm
+
+
+# --- ПЕСОЧНИЦА (куда агенты пишут код) ------------------------------------
+SANDBOX = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "sandbox"))
+os.makedirs(SANDBOX, exist_ok=True)
+
+SKILLS_DIR = os.path.join(os.path.dirname(__file__), "..", "skills")
+
+
+def load_skill(name: str) -> str:
+    with open(os.path.join(SKILLS_DIR, f"{name}.md"), encoding="utf-8") as f:
+        return f.read()
+
+
+def _safe_path(path: str):
+    """Нормализует путь внутри песочницы. Срезает префикс 'sandbox/' и слеши."""
+    p = path.replace("\\", "/").strip().lstrip("/")
+    if p.startswith("sandbox/"):
+        p = p[len("sandbox/"):]
+    full = os.path.abspath(os.path.join(SANDBOX, p))
+    if full != SANDBOX and not full.startswith(SANDBOX + os.sep):
+        return None
+    return full
+
+
+def _rel(full: str) -> str:
+    return os.path.relpath(full, SANDBOX).replace("\\", "/")
+
+
+# --- ИНСТРУМЕНТЫ ---------------------------------------------------------
+@tool
+def write_file(path: str, content: str) -> str:
+    """Записать файл в песочницу sandbox/ (path — например 'calculator.py')."""
+    full = _safe_path(path)
+    if full is None:
+        return "Ошибка: путь вне песочницы"
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(content)
+    return f"Записано: {_rel(full)} ({len(content)} символов)"
+
+
+@tool
+def read_file(path: str) -> str:
+    """Прочитать файл из песочницы sandbox/."""
+    full = _safe_path(path)
+    if full is None:
+        return "Ошибка: путь вне песочницы"
+    try:
+        with open(full, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return f"Файл не найден: {path}"
+    except IsADirectoryError:
+        return f"Это папка, а не файл: {path}"
+
+
+@tool
+def list_files() -> str:
+    """Показать файлы в песочнице sandbox/."""
+    files = []
+    for root, _dirs, names in os.walk(SANDBOX):
+        for n in names:
+            if n.startswith(".") or "__pycache__" in root:
+                continue
+            files.append(os.path.relpath(os.path.join(root, n), SANDBOX).replace("\\", "/"))
+    return "Файлы: " + (", ".join(files) if files else "(пусто)")
+
+
+@tool
+def run_pytest() -> str:
+    """Запустить pytest в песочнице и вернуть вывод (exit-код + хвост лога)."""
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q"],
+            cwd=SANDBOX,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except Exception as e:
+        return f"Ошибка запуска pytest: {e}"
+    out = (r.stdout + r.stderr).strip()
+    return f"exit={r.returncode}\n{out[-3000:]}"
+
+
+TOOLS = [write_file, read_file, list_files, run_pytest]
+TOOL_MAP = {t.name: t for t in TOOLS}
+
+
+def exec_tool(tool_call: dict) -> str:
+    """Исполняет один вызов инструмента, возвращает результат строкой."""
+    fn = TOOL_MAP.get(tool_call["name"])
+    if fn is None:
+        return f"Ошибка: нет инструмента {tool_call['name']}"
+    try:
+        return str(fn.invoke(tool_call["args"]))
+    except Exception as e:
+        return f"Ошибка инструмента: {e}"
+
+
+# --- СОСТОЯНИЕ -----------------------------------------------------------
+class State(TypedDict):
+    task: str
+    messages: Annotated[list, add_messages]
+    next: str
+    steps: int
+
+
+WORKERS = ["developer", "reviewer", "tester"]
+MAX_STEPS = 8
+
+
+# --- SUPERVISOR ----------------------------------------------------------
+def supervisor(state: State) -> State:
+    steps = state.get("steps", 0) + 1
+    if steps > MAX_STEPS:
+        return {"next": "FINISH", "steps": steps}
+
+    llm = make_llm()
+    system = (
+        "Ты СУПЕРВАЙЗЕР банды. Решай, кто следующий.\n"
+        "- developer — пишет код в файл (write_file);\n"
+        "- tester — пишет тесты и ЗАПУСКАЕТ pytest (run_pytest), чинит по результату;\n"
+        "- reviewer — читает код и даёт замечания.\n"
+        "Порядок: developer -> tester -> reviewer. "
+        "Если тесты зелёные и всё готово — ответь FINISH.\n"
+        "Ответь РОВНО одним словом: developer, tester, reviewer или FINISH."
+    )
+    history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
+    user = f"Задача: {state['task']}\n\nЧто уже сделано:\n{history}\n\nКто следующий?"
+    reply = llm.invoke([SystemMessage(content=system), HumanMessage(content=user)])
+    decision = reply.content.strip().lower()
+    for worker in WORKERS:
+        if worker in decision:
+            return {"next": worker, "steps": steps}
+    return {"next": "FINISH", "steps": steps}
+
+
+def route(state: State) -> str:
+    return state["next"]
+
+
+# --- РАБОЧИЙ АГЕНТ С ИНСТРУМЕНТАМИ ---------------------------------------
+def make_worker(role: str):
+    def worker(state: State) -> State:
+        llm = make_llm().bind_tools(TOOLS)
+        skill = load_skill(role)
+        system = (
+            f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"
+            "Пиши/читай файлы ТОЛЬКО через инструменты. Песочница — sandbox/.\n"
+            "ВАЖНО: путь пиши ОТНОСИТЕЛЬНО песочницы и БЕЗ префикса 'sandbox/' "
+            "(например 'calculator.py', а не 'sandbox/calculator.py').\n"
+            "Сначала вызови list_files, чтобы увидеть, что уже есть — не переписывай зря."
+        )
+        history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
+        messages = [
+            SystemMessage(content=system),
+            HumanMessage(content=f"Что сделано до тебя:\n{history}\n\nТвой ход как {role}."),
+        ]
+
+        tool_summary = []
+        # Мини-цикл ReAct внутри агента: модель <-> инструменты.
+        for _ in range(6):
+            reply = None
+            for attempt in range(2):
+                try:
+                    reply = llm.invoke(messages)
+                    break
+                except Exception as e:
+                    # Groq иногда отдаёт битый JSON в аргументах tool call — 1 ретрай.
+                    if attempt == 1:
+                        return {
+                            "messages": [
+                                AIMessage(
+                                    content=f"[{role}] Ошибка модели при вызове инструмента: {str(e)[:200]}"
+                                )
+                            ]
+                        }
+            messages.append(reply)
+            if not reply.tool_calls:
+                break
+            for tc in reply.tool_calls:
+                print(f"  [{role}] зовёт {tc['name']}({tc['args']})")
+                result = exec_tool(tc)
+                print(f"  [{role}] {tc['name']} -> {result.splitlines()[0][:100]}")
+                messages.append(ToolMessage(content=result, tool_call_id=tc["id"]))
+                tool_summary.append(f"{tc['name']}: {result.splitlines()[0][:120]}")
+
+        final_text = reply.content if not reply.tool_calls else "(агент сделал вызовы инструментов)"
+        summary = "; ".join(tool_summary) if tool_summary else "инструменты не вызывались"
+        return {"messages": [AIMessage(content=f"[{role}] {final_text}\n[инструменты] {summary}")]}
+
+    return worker
+
+
+# --- СБОРКА --------------------------------------------------------------
+def build_graph():
+    graph = StateGraph(State)
+    graph.add_node("supervisor", supervisor)
+    for role in WORKERS:
+        graph.add_node(role, make_worker(role))
+    graph.add_edge(START, "supervisor")
+    graph.add_conditional_edges(
+        "supervisor",
+        route,
+        {"developer": "developer", "reviewer": "reviewer", "tester": "tester", "FINISH": END},
+    )
+    for role in WORKERS:
+        graph.add_edge(role, "supervisor")
+    return graph.compile()
+
+
+def main() -> None:
+    app = build_graph()
+    print("Дай задачу банде (или 'exit'). Пример: 'Калькулятор add/sub/mul/div + тесты'.\n")
+    print(f"(песочница: {SANDBOX})\n")
+
+    while True:
+        task = input("Задача: ").strip()
+        if task.lower() in {"exit", "quit", "выход"}:
+            print("Пока!")
+            break
+        if not task:
+            continue
+
+        print("\n=== ХОД БАНДЫ ===")
+        seen = 0
+        final = None
+        for chunk in app.stream(
+            {"task": task, "messages": [], "next": "", "steps": 0},
+            config={"recursion_limit": 40},
+            stream_mode="values",
+        ):
+            msgs = chunk["messages"]
+            for m in msgs[seen:]:
+                if isinstance(m, AIMessage):
+                    print(f"\n{m.content}")
+            seen = len(msgs)
+            final = chunk
+        print("\n=== ГОТОВО ===")
+        print(f"(ходов supervisor'а: {final['steps']})")
+        print(f"(файлы в песочнице: {os.listdir(SANDBOX)})")
+
+
+if __name__ == "__main__":
+    main()

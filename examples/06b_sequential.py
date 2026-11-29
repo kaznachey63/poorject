@@ -57,7 +57,7 @@ def make_worker(role: str):
         system = (
             f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"
             "Пиши/читай файлы ТОЛЬКО через инструменты (реальный проект).\n"
-            "Путь — относительно корня проекта (например 'calculator/calculator.py').\n"
+            "Пиши ТОЛЬКО в папку calculator/ (например 'calculator.py' или 'test_calculator.py').\n"
             "Сначала вызови list_files, чтобы увидеть, что уже есть."
         )
         history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
@@ -106,7 +106,7 @@ def ensure_green(state: State) -> State:
             {
                 "task": state["task"],
                 "messages": state["messages"]
-                + [AIMessage(content=f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator/calculator.py через write_file.")],
+                + [AIMessage(content=f"Тесты падают. Вывод pytest:\n{out}\nИсправь calculator.py через write_file.")],
             }
         )
         ok, out = run_pytest_code()

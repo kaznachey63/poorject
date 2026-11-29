@@ -36,6 +36,10 @@ from llm import make_llm
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SKILLS_DIR = os.path.join(PROJECT_ROOT, "skills")
 
+# Агентам разрешено писать ТОЛЬКО сюда (чтобы не трогали docs/, examples/ и т.п.).
+WORKDIR = os.path.join(PROJECT_ROOT, "calculator")
+os.makedirs(WORKDIR, exist_ok=True)
+
 
 def load_skill(name: str) -> str:
     with open(os.path.join(SKILLS_DIR, f"{name}.md"), encoding="utf-8") as f:
@@ -43,10 +47,12 @@ def load_skill(name: str) -> str:
 
 
 def _safe_path(path: str):
-    """Нормализует путь внутри проекта. Защита от выхода за корень."""
+    """Нормализует путь внутри WORKDIR (calculator/). Защита от выхода."""
     p = path.replace("\\", "/").strip().lstrip("/")
-    full = os.path.abspath(os.path.join(PROJECT_ROOT, p))
-    if full != PROJECT_ROOT and not full.startswith(PROJECT_ROOT + os.sep):
+    if p.startswith("calculator/"):
+        p = p[len("calculator/"):]
+    full = os.path.abspath(os.path.join(WORKDIR, p))
+    if full != WORKDIR and not full.startswith(WORKDIR + os.sep):
         return None
     return full
 
@@ -85,25 +91,24 @@ def read_file(path: str) -> str:
 
 @tool
 def list_files() -> str:
-    """Показать файлы проекта (без .git, .venv, мусора)."""
-    skip = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
+    """Показать файлы в рабочей папке calculator/."""
     files = []
-    for root, dirs, names in os.walk(PROJECT_ROOT):
-        dirs[:] = [d for d in dirs if d not in skip]
+    for root, dirs, names in os.walk(WORKDIR):
+        dirs[:] = [d for d in dirs if d not in {"__pycache__", ".pytest_cache"}]
         for n in names:
             if n.startswith("."):
                 continue
-            files.append(os.path.relpath(os.path.join(root, n), PROJECT_ROOT).replace("\\", "/"))
-    return "Файлы: " + (", ".join(files[:60]) if files else "(пусто)")
+            files.append(os.path.relpath(os.path.join(root, n), WORKDIR).replace("\\", "/"))
+    return "Файлы (calculator/): " + (", ".join(files) if files else "(пусто)")
 
 
 @tool
 def run_pytest() -> str:
-    """Запустить pytest по проекту и вернуть вывод (exit-код + хвост лога)."""
+    """Запустить pytest в calculator/ и вернуть вывод (exit-код + хвост лога)."""
     try:
         r = subprocess.run(
             [sys.executable, "-m", "pytest", "-q"],
-            cwd=PROJECT_ROOT,
+            cwd=WORKDIR,
             capture_output=True,
             text=True,
             timeout=180,
@@ -131,11 +136,11 @@ def git_commit(message: str) -> str:
 
 
 def run_pytest_code() -> tuple[bool, str]:
-    """Прогон pytest КОДОМ (не LLM): возвращает (ok, вывод). Для цикла."""
+    """Прогон pytest КОДОМ (не LLM) в calculator/: возвращает (ok, вывод). Для цикла."""
     try:
         r = subprocess.run(
             [sys.executable, "-m", "pytest", "-q"],
-            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=180,
+            cwd=WORKDIR, capture_output=True, text=True, timeout=180,
         )
         return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
     except Exception as e:
@@ -208,7 +213,7 @@ def make_worker(role: str):
         system = (
             f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"
             "Пиши/читай файлы ТОЛЬКО через инструменты (реальный проект).\n"
-            "Путь — относительно корня проекта (например 'calculator/calculator.py').\n"
+            "Пиши ТОЛЬКО в папку calculator/ (например 'calculator.py' или 'test_calculator.py').\n"
             "Сначала вызови list_files, чтобы увидеть, что уже есть — не переписывай зря."
         )
         history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"

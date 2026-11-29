@@ -59,13 +59,14 @@
 - Пример: `examples/05_band.py` + `skills/{techwriter,developer,tester,committer}.md`.
 - **Результат:** собираешь «банду» из нескольких агентов на одном графе.
 
-## Этап 6. Проект «Калькулятор» (пилот) ✅ (сделано, supervisor + tools)
+## Этап 6. Проект «Калькулятор» (пилот) ✅ (сделано: supervisor + последовательный)
 Повторяем то, что было в crewai/maf, но на LangGraph — чтобы сравнить подходы:
-- Банда с supervisor'ом (этап 5) + реальные инструменты.
-- Инструменты: `write_file`, `read_file`, `list_files`, `run_pytest` (песочница `sandbox/`).
-- Петля замкнута: написал код → запустил pytest → увидел результат → починил.
-- `git_commit` — пока не включён (безопасность); можно добавить отдельно.
-- Пример: `examples/06_pilot.py`.
+- Два варианта: `06_pilot.py` (supervisor, гибкий) и `06b_sequential.py` (конвейер).
+- Строгие роли (как в crewai/maf): techwriter → developer → tester → committer.
+  У каждого агента ТОЛЬКО свои инструменты (developer без run_pytest и т.д.).
+- Реальный проект (не песочница): `calculator/`. `write_file` ограничен `calculator/`.
+- Цикл: pytest красный → developer чинит (решает КОД, не LLM) → зелёный.
+- `git_commit` — реальный commit + push (committer, без вопросов).
 - **Результат:** рабочий пилот на LangGraph + сравнение с crewai/maf.
 
 ## Этап 7. Продвинутое (крепкая база)

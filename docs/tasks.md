@@ -1,38 +1,22 @@
-# Задача: Калькулятор — тесты для add/sub
+# Tasks: прогресс по LangGraph
 
-## Что нужно сделать
-Написать pytest-тесты в `calculator/test_calculator.py` для функций `add(a, b)` и `sub(a, b)` из `calculator/calculator.py`.
+Отмечай галочкой пройденные этапы. Подробности — в `docs/roadmap.md`.
 
-## Требования к тестам
+## Этапы
 
-### 1. Базовые случаи (happy path)
-- `add`: целые числа, float, отрицательные, ноль
-- `sub`: аналогично — разные комбинации знаков, ноль
+- [x] **Этап 0.** База / окружение (venv, пакеты, провайдер).
+- [x] **Этап 1.** Hello-world и состояние (`examples/01_main.py`).
+- [x] **Этап 2.** Несколько узлов и ветвление (`examples/02_branching.py`).
+- [x] **Этап 2b.** Накопление состояния — функция объединения (`examples/02b_accumulation.py`).
+- [x] **Этап 3.** Инструменты (tools) и ReAct-агент (`examples/03_tools.py`).
+- [x] **Этап 4.** Память (`examples/04_memory.py`, checkpointer + thread_id).
+- [x] **Этап 5.** Банда агентов (supervisor + роли, `examples/05_band.py`, `skills/*.md`).
+- [x] **Этап 6.** Пилот «Калькулятор» — supervisor (`06_pilot.py`) + последовательный (`06b_sequential.py`), строгие роли, цикл pytest, commit+push.
+- [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).
 
-### 2. Крайние случаи (edge cases)
-- `add`/`sub` с очень большими числами (проверка переполнения не нужна в Python, но тест на корректность результата — да)
-- `add`/`sub` с float: точность (использовать `pytest.approx` для сравнения)
-- `add`/`sub` с `Decimal` и `Fraction` (если поддерживается — проверить, что работает)
-- Смешанные типы: `int + float`, `float + int`
+## Заметки
 
-### 3. Ошибки / невалидные входные данные
-- Передача строки вместо числа → ожидается `TypeError`
-- Передача `None` → `TypeError`
-- Передача списка/словаря → `TypeError`
-
-### 4. Дополнительно (по желанию)
-- Параметризованные тесты через `@pytest.mark.parametrize`
-- Проверка коммутативности `add(a, b) == add(b, a)`
-- Проверка свойства `sub(a, b) == add(a, -b)`
-
-## Ожидаемое поведение
-- Все тесты проходят (`pytest -v calculator/test_calculator.py` → 0 failed)
-- Покрытие базовых и крайних случаев
-- Чёткие имена тестов: `test_add_ints`, `test_sub_negative`, `test_add_float_precision`, `test_add_invalid_type_raises` и т.д.
-
-## Файлы
-- **Исходник:** `calculator/calculator.py` (уже готов)
-- **Тесты:** `calculator/test_calculator.py` (создать)
-
-## Примечание
-Функции `add`/`sub` принимают `Any` и делегируют операцию Python (`a + b`, `a - b`). Поэтому поведение для нечисловых типов зависит от поддержки оператора у типа. Тесты на ошибки должны проверять, что для явно нечисловых типов (`str`, `None`, `list`) выбрасывается `TypeError`.
+- Провайдер: `LLM_PROVIDER` в `.env` (groq / openrouter). Groq упирался в 429 — переключились на openrouter.
+- Банды: `06_pilot.py` (supervisor, гибкий) и `06b_sequential.py` (конвейер, предсказуемый).
+- Строгие роли: techwriter → developer → tester → committer (каждому свои инструменты).
+- `write_file` ограничен папкой `calculator/` (агенты не трогают docs/examples).

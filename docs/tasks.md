@@ -1,21 +1,38 @@
-# Tasks: прогресс по LangGraph
+# Задача: Калькулятор — тесты для add/sub
 
-Отмечай галочкой пройденные этапы. Подробности — в `docs/roadmap.md`.
+## Что нужно сделать
+Написать pytest-тесты в `calculator/test_calculator.py` для функций `add(a, b)` и `sub(a, b)` из `calculator/calculator.py`.
 
-## Этапы
+## Требования к тестам
 
-- [x] **Этап 0.** База / окружение (venv, пакеты, OpenRouter).
-- [x] **Этап 1.** Hello-world и состояние (`examples/01_main.py` — интерактивный граф из одного узла).
-- [x] **Этап 2.** Несколько узлов и ветвление (`examples/02_branching.py`).
-- [x] **Этап 2b.** Накопление состояния — функция объединения (`examples/02b_accumulation.py`, «доска vs блокнот»).
-- [x] **Этап 3.** Инструменты (tools) и ReAct-агент (`examples/03_tools.py`).
-- [x] **Этап 4.** Память и состояние (`examples/04_memory.py`, checkpointer + thread_id).
-- [x] **Этап 5.** Банда агентов (supervisor + роли, `examples/05_band.py`, `skills/*.md`).
-- [x] **Этап 6.** Проект «Калькулятор» — пилот (supervisor + tools: write_file/read_file/list_files/run_pytest, `examples/06_pilot.py`).
-- [ ] **Этап 7.** Продвинутое (HITL, streaming, subgraphs, time travel).
+### 1. Базовые случаи (happy path)
+- `add`: целые числа, float, отрицательные, ноль
+- `sub`: аналогично — разные комбинации знаков, ноль
 
-## Заметки
+### 2. Крайние случаи (edge cases)
+- `add`/`sub` с очень большими числами (проверка переполнения не нужна в Python, но тест на корректность результата — да)
+- `add`/`sub` с float: точность (использовать `pytest.approx` для сравнения)
+- `add`/`sub` с `Decimal` и `Fraction` (если поддерживается — проверить, что работает)
+- Смешанные типы: `int + float`, `float + int`
 
-- Модель: `nvidia/nemotron-3-ultra-550b-a55b:free` (в `.env`, `MODEL`).
-- Fallback model: `baidu/ernie-5.5-flash-preview:free`.
-- OpenRouter отвечает, импорты `langgraph` / `langchain-openai` проверены.
+### 3. Ошибки / невалидные входные данные
+- Передача строки вместо числа → ожидается `TypeError`
+- Передача `None` → `TypeError`
+- Передача списка/словаря → `TypeError`
+
+### 4. Дополнительно (по желанию)
+- Параметризованные тесты через `@pytest.mark.parametrize`
+- Проверка коммутативности `add(a, b) == add(b, a)`
+- Проверка свойства `sub(a, b) == add(a, -b)`
+
+## Ожидаемое поведение
+- Все тесты проходят (`pytest -v calculator/test_calculator.py` → 0 failed)
+- Покрытие базовых и крайних случаев
+- Чёткие имена тестов: `test_add_ints`, `test_sub_negative`, `test_add_float_precision`, `test_add_invalid_type_raises` и т.д.
+
+## Файлы
+- **Исходник:** `calculator/calculator.py` (уже готов)
+- **Тесты:** `calculator/test_calculator.py` (создать)
+
+## Примечание
+Функции `add`/`sub` принимают `Any` и делегируют операцию Python (`a + b`, `a - b`). Поэтому поведение для нечисловых типов зависит от поддержки оператора у типа. Тесты на ошибки должны проверять, что для явно нечисловых типов (`str`, `None`, `list`) выбрасывается `TypeError`.

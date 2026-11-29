@@ -1,12 +1,12 @@
-r"""Этап 6. Пилот «Калькулятор»: банда + РЕАЛЬНЫЕ инструменты.
+r"""Этап 6. Пилот «Калькулятор»: банда + РЕАЛЬНЫЕ инструменты (реальный проект).
 
-Та же банда с супервизором (этап 5), но у агентов теперь есть РУКИ:
-- `write_file(path, content)` — записать файл в песочницу `sandbox/`;
-- `read_file(path)` — прочитать файл из песочницы;
-- `run_pytest()` — запустить pytest в песочнице и увидеть результат.
-
-Петля замыкается: developer пишет код -> tester пишет тесты и РЕАЛЬНО их
-запускает -> видит провал -> исправляет. Supervisor решает, кто следующий.
+Та же банда с супервизором (этап 5), но у агентов теперь есть РУКИ, и они
+работают с РЕАЛЬНЫМ проектом (не песочница):
+- `write_file(path, content)` — записать файл в проект (например calculator/calculator.py);
+- `read_file(path)` — прочитать файл из проекта;
+- `list_files()` — показать файлы проекта;
+- `run_pytest()` — запустить pytest по проекту;
+- `git_commit(message)` — реально закоммитить изменения в git.
 
     START -> supervisor ─┬─> techwriter ─┐
                          ├─> developer ─┼─> (обратно к supervisor)
@@ -32,11 +32,9 @@ from typing_extensions import TypedDict
 from llm import make_llm
 
 
-# --- ПЕСОЧНИЦА (куда агенты пишут код) ------------------------------------
-SANDBOX = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "sandbox"))
-os.makedirs(SANDBOX, exist_ok=True)
-
-SKILLS_DIR = os.path.join(os.path.dirname(__file__), "..", "skills")
+# --- КОРЕНЬ ПРОЕКТА (реальный репозиторий) --------------------------------
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKILLS_DIR = os.path.join(PROJECT_ROOT, "skills")
 
 
 def load_skill(name: str) -> str:
@@ -45,27 +43,25 @@ def load_skill(name: str) -> str:
 
 
 def _safe_path(path: str):
-    """Нормализует путь внутри песочницы. Срезает префикс 'sandbox/' и слеши."""
+    """Нормализует путь внутри проекта. Защита от выхода за корень."""
     p = path.replace("\\", "/").strip().lstrip("/")
-    if p.startswith("sandbox/"):
-        p = p[len("sandbox/"):]
-    full = os.path.abspath(os.path.join(SANDBOX, p))
-    if full != SANDBOX and not full.startswith(SANDBOX + os.sep):
+    full = os.path.abspath(os.path.join(PROJECT_ROOT, p))
+    if full != PROJECT_ROOT and not full.startswith(PROJECT_ROOT + os.sep):
         return None
     return full
 
 
 def _rel(full: str) -> str:
-    return os.path.relpath(full, SANDBOX).replace("\\", "/")
+    return os.path.relpath(full, PROJECT_ROOT).replace("\\", "/")
 
 
 # --- ИНСТРУМЕНТЫ ---------------------------------------------------------
 @tool
 def write_file(path: str, content: str) -> str:
-    """Записать файл в песочницу sandbox/ (path — например 'calculator.py')."""
+    """Записать файл в проект (path относительно корня, напр. 'calculator/calculator.py')."""
     full = _safe_path(path)
     if full is None:
-        return "Ошибка: путь вне песочницы"
+        return "Ошибка: путь вне проекта"
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
@@ -74,10 +70,10 @@ def write_file(path: str, content: str) -> str:
 
 @tool
 def read_file(path: str) -> str:
-    """Прочитать файл из песочницы sandbox/."""
+    """Прочитать файл из проекта."""
     full = _safe_path(path)
     if full is None:
-        return "Ошибка: путь вне песочницы"
+        return "Ошибка: путь вне проекта"
     try:
         with open(full, encoding="utf-8") as f:
             return f.read()
@@ -89,26 +85,28 @@ def read_file(path: str) -> str:
 
 @tool
 def list_files() -> str:
-    """Показать файлы в песочнице sandbox/."""
+    """Показать файлы проекта (без .git, .venv, мусора)."""
+    skip = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
     files = []
-    for root, _dirs, names in os.walk(SANDBOX):
+    for root, dirs, names in os.walk(PROJECT_ROOT):
+        dirs[:] = [d for d in dirs if d not in skip]
         for n in names:
-            if n.startswith(".") or "__pycache__" in root:
+            if n.startswith("."):
                 continue
-            files.append(os.path.relpath(os.path.join(root, n), SANDBOX).replace("\\", "/"))
-    return "Файлы: " + (", ".join(files) if files else "(пусто)")
+            files.append(os.path.relpath(os.path.join(root, n), PROJECT_ROOT).replace("\\", "/"))
+    return "Файлы: " + (", ".join(files[:60]) if files else "(пусто)")
 
 
 @tool
 def run_pytest() -> str:
-    """Запустить pytest в песочнице и вернуть вывод (exit-код + хвост лога)."""
+    """Запустить pytest по проекту и вернуть вывод (exit-код + хвост лога)."""
     try:
         r = subprocess.run(
             [sys.executable, "-m", "pytest", "-q"],
-            cwd=SANDBOX,
+            cwd=PROJECT_ROOT,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=180,
         )
     except Exception as e:
         return f"Ошибка запуска pytest: {e}"
@@ -116,7 +114,35 @@ def run_pytest() -> str:
     return f"exit={r.returncode}\n{out[-3000:]}"
 
 
-TOOLS = [write_file, read_file, list_files, run_pytest]
+@tool
+def git_commit(message: str) -> str:
+    """Реально закоммитить изменения в git (без push)."""
+    try:
+        subprocess.run(["git", "add", "-A"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        r = subprocess.run(
+            ["git", "-c", "user.email=committer@agent.local", "-c", "user.name=committer",
+             "commit", "-q", "-m", message],
+            cwd=PROJECT_ROOT, capture_output=True, text=True,
+        )
+        log = subprocess.run(["git", "log", "--oneline", "-1"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        return f"commit: {log.stdout.strip() or (r.stdout + r.stderr).strip() or 'нечего коммитить'}"
+    except Exception as e:
+        return f"Ошибка git_commit: {e}"
+
+
+def run_pytest_code() -> tuple[bool, str]:
+    """Прогон pytest КОДОМ (не LLM): возвращает (ok, вывод). Для цикла."""
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q"],
+            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=180,
+        )
+        return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+    except Exception as e:
+        return False, f"Ошибка запуска pytest: {e}"
+
+
+TOOLS = [write_file, read_file, list_files, run_pytest, git_commit]
 TOOL_MAP = {t.name: t for t in TOOLS}
 
 
@@ -155,7 +181,7 @@ def supervisor(state: State) -> State:
         "- techwriter — пишет ТЗ/спецификацию (write_file SPEC.md);\n"
         "- developer — пишет код в файл (write_file);\n"
         "- tester — пишет тесты и ЗАПУСКАЕТ pytest (run_pytest), чинит по результату;\n"
-        "- committer — читает файлы и предлагает сообщение коммита.\n"
+        "- committer — коммитит (git_commit), когда тесты зелёные.\n"
         "Порядок: techwriter -> developer -> tester -> committer. "
         "Если тесты зелёные и всё готово — ответь FINISH.\n"
         "Ответь РОВНО одним словом: techwriter, developer, tester, committer или FINISH."
@@ -181,9 +207,8 @@ def make_worker(role: str):
         skill = load_skill(role)
         system = (
             f"{skill}\n\nТы в банде. Общая задача: {state['task']}\n"
-            "Пиши/читай файлы ТОЛЬКО через инструменты. Песочница — sandbox/.\n"
-            "ВАЖНО: путь пиши ОТНОСИТЕЛЬНО песочницы и БЕЗ префикса 'sandbox/' "
-            "(например 'calculator.py', а не 'sandbox/calculator.py').\n"
+            "Пиши/читай файлы ТОЛЬКО через инструменты (реальный проект).\n"
+            "Путь — относительно корня проекта (например 'calculator/calculator.py').\n"
             "Сначала вызови list_files, чтобы увидеть, что уже есть — не переписывай зря."
         )
         history = "\n".join(f"- {m.type}: {m.content}" for m in state["messages"]) or "(пока пусто)"
@@ -193,7 +218,6 @@ def make_worker(role: str):
         ]
 
         tool_summary = []
-        # Мини-цикл ReAct внутри агента: модель <-> инструменты.
         for _ in range(6):
             reply = None
             for attempt in range(2):
@@ -201,7 +225,6 @@ def make_worker(role: str):
                     reply = llm.invoke(messages)
                     break
                 except Exception as e:
-                    # Groq иногда отдаёт битый JSON в аргументах tool call — 1 ретрай.
                     if attempt == 1:
                         return {
                             "messages": [
@@ -253,7 +276,7 @@ def build_graph():
 def main() -> None:
     app = build_graph()
     print("Дай задачу банде (или 'exit'). Пример: 'Калькулятор add/sub/mul/div + тесты'.\n")
-    print(f"(песочница: {SANDBOX})\n")
+    print(f"(реальный проект: {PROJECT_ROOT})\n")
 
     while True:
         task = input("Задача: ").strip()
@@ -279,7 +302,7 @@ def main() -> None:
             final = chunk
         print("\n=== ГОТОВО ===")
         print(f"(ходов supervisor'а: {final['steps']})")
-        print(f"(файлы в песочнице: {os.listdir(SANDBOX)})")
+        print(f"(файлы в проекте: {sorted(os.listdir(PROJECT_ROOT))})")
 
 
 if __name__ == "__main__":

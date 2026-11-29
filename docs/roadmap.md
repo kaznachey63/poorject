@@ -63,7 +63,7 @@
 Повторяем то, что было в crewai/maf, но на LangGraph — чтобы сравнить подходы:
 - Два варианта: `06_pilot.py` (supervisor, гибкий) и `06b_sequential.py` (конвейер).
 - Строгие роли (как в crewai/maf): techwriter → developer → tester → committer.
-  У каждого агента ТОЛЬКО свои инструменты (developer без run_pytest и т.д.).
+  ЖЕЛЕЗНОЕ разделение: у каждого свои инструменты (`write_spec`/`write_code`/`write_tests`/`git_commit`) — developer физически не пишет тесты.
 - Реальный проект (не песочница): `calculator/`. `write_file` ограничен `calculator/`.
 - Цикл: pytest красный → developer чинит (решает КОД, не LLM) → зелёный.
 - `git_commit` — реальный commit + push (committer, без вопросов).

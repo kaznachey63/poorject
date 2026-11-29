@@ -19,4 +19,5 @@
 - Провайдер: `LLM_PROVIDER` в `.env` (groq / openrouter). Groq упирался в 429 — переключились на openrouter.
 - Банды: `06_pilot.py` (supervisor, гибкий) и `06b_sequential.py` (конвейер, предсказуемый).
 - Строгие роли: techwriter → developer → tester → committer (каждому свои инструменты).
+- Железное разделение: `write_spec` (techwriter), `write_code` (developer, только calculator.py), `write_tests` (tester, только test_*.py), `git_commit` (committer).
 - `write_file` ограничен папкой `calculator/` (агенты не трогают docs/examples).
